@@ -304,12 +304,56 @@ window.addEventListener('load',()=>{
       setTimeout(()=>{
         stopIntroMusic();
         $('#loadingScreen').classList.add('out');
-        setTimeout(()=>{ $('#loadingScreen').style.display='none'; $('#app').classList.remove('hidden'); renderMenu(); applyTheme(); bootAccount(); },650);
+        setTimeout(async()=>{ $('#loadingScreen').style.display='none'; $('#app').classList.remove('hidden'); renderMenu(); applyTheme(); await bootAccount(); checkForGameUpdate(); },650);
       },400);
     }
   },40);
   setTimeout(()=>{done=4+BANNERS_PRE.length;},5000);
 });
+
+/* ---------- UPDATE NOTICE ---------- */
+function compareUpdateVersions(a,b){
+  const aa=String(a).split(/[.+-]/).map(x=>/^\d+$/.test(x)?Number(x):x);
+  const bb=String(b).split(/[.+-]/).map(x=>/^\d+$/.test(x)?Number(x):x);
+  for(let i=0;i<Math.max(aa.length,bb.length);i++){
+    const x=aa[i]===undefined?0:aa[i], y=bb[i]===undefined?0:bb[i];
+    if(x===y) continue;
+    if(typeof x==='number'&&typeof y==='number') return x>y?1:-1;
+    return String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'base'});
+  }
+  return 0;
+}
+async function checkForGameUpdate(){
+  try{
+    const url=new URL('version.json',window.location.href);
+    url.searchParams.set('t',String(Date.now()));
+    const response=await fetch(url.href,{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
+    if(!response.ok) return;
+    const data=await response.json();
+    if(!data||typeof data.version!=='string'||!data.version.trim()||typeof data.message!=='string') return;
+    const currentVersion=data.version.trim();
+    let seenVersion=null;
+    try{ seenVersion=localStorage.getItem('seenUpdateVersion'); }catch(_){ return; }
+    if(!seenVersion){
+      try{ localStorage.setItem('seenUpdateVersion',currentVersion); }catch(_){}
+      return;
+    }
+    if(compareUpdateVersions(currentVersion,seenVersion)<=0) return;
+    // استخدم نافذة اللعبة الحالية مع إظهار زر تأكيد واحد فقط.
+    $('#modalTitle').textContent='تحديث اللعبة';
+    $('#modalText').textContent=data.message;
+    $('#modalCancel').classList.add('hidden');
+    $('#modalOk').textContent='تمام';
+    $('#modal').classList.remove('hidden');
+    $('#modalOk').onclick=()=>{
+      $('#modal').classList.add('hidden');
+      try{ localStorage.setItem('seenUpdateVersion',currentVersion); }catch(_){}
+      $('#modalCancel').classList.remove('hidden');
+    };
+  }catch(_){
+    // تعذر تحميل ملف النسخة لا يمنع تشغيل اللعبة.
+  }
+}
 
 /* ---------- THEME ---------- */
 const PIXEL_THEMES=['midnight','hacker-skull','lightning','redhack','christmas','summer','space','night','neon','sword','vip','harydev','desert','steel','warzone','dream','island','oasis','sakura','frost'];
