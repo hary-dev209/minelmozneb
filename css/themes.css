@@ -1,0 +1,92 @@
+/* الثيمات: الصور، طبقات القراءة، الأنيميشن والانتقالات */
+.theme-bg{image-rendering:auto;background-position:center bottom;--shade:.18}
+.theme-bg::after{background:linear-gradient(rgba(0,0,0,var(--shade)),rgba(0,0,0,calc(var(--shade) + .12)))}
+body.theme-dream .theme-bg{background-image:url('../assets/bg-dream.jpg')}
+.shop-preview.dream{background-image:url('../assets/thumb-dream.jpg');background-size:cover;background-position:center 18%}
+body.theme-island .theme-bg{background-image:url('../assets/bg-island.jpg')}
+.shop-preview.island{background-image:url('../assets/thumb-island.jpg');background-size:cover;background-position:center 74%}
+body.theme-summer .theme-bg{background-image:url('../assets/bg-summer.jpg')}
+.shop-preview.summer{background-image:url('../assets/thumb-summer.jpg');background-size:cover;background-position:center 74%}
+body.theme-oasis .theme-bg{background-image:url('../assets/bg-oasis.jpg')}
+.shop-preview.oasis{background-image:url('../assets/thumb-oasis.jpg');background-size:cover;background-position:center 74%}
+body.theme-sakura .theme-bg{background-image:url('../assets/bg-sakura.jpg')}
+.shop-preview.sakura{background-image:url('../assets/thumb-sakura.jpg');background-size:cover;background-position:center 74%}
+body.theme-frost .theme-bg{background-image:url('../assets/bg-frost.jpg')}
+.shop-preview.frost{background-image:url('../assets/thumb-frost.jpg');background-size:cover;background-position:center 76%}
+body.theme-harydev .theme-bg{background-image:url('../assets/bg-harydev.jpg')}
+.shop-preview.harydev{background-image:url('../assets/thumb-harydev.jpg');background-size:cover;background-position:center 38%}
+body.theme-sword .theme-bg{background-image:url('../assets/bg-sword.jpg')}
+.shop-preview.sword{background-image:url('../assets/thumb-sword.jpg');background-size:cover;background-position:center 68%}
+body.theme-christmas .theme-bg{background-image:url('../assets/bg-christmas.jpg')}
+.shop-preview.christmas{background-image:url('../assets/thumb-christmas.jpg');background-size:cover;background-position:center 74%}
+body.theme-space .theme-bg{background-image:url('../assets/bg-space.jpg')}
+.shop-preview.space{background-image:url('../assets/thumb-space.jpg');background-size:cover;background-position:center 18%}
+body.theme-dream .theme-bg{--shade:0.34}
+body.theme-summer .theme-bg{--shade:0.34}
+body.theme-oasis .theme-bg{--shade:0.24}
+body.theme-frost .theme-bg{--shade:0.24}
+body.theme-sakura .theme-bg{--shade:0.22}
+body.theme-harydev .theme-bg{--shade:0.62}
+body.theme-sword .theme-bg{--shade:0.2}
+body.theme-island{--bg:#040d26;--bg2:#0e2260;--panel:#0d1c4a;--panel2:#1b347a;--gold:#ffe9a8;--gold2:#c99a3d;--blue:#8cc8ff;--muted:#ded8f2}
+body.theme-sakura{--bg:#1f1440;--bg2:#4a2a72;--panel:#35205c;--panel2:#553386;--gold:#ffc2dc;--gold2:#d95c93;--blue:#c9b4ff;--muted:#ded8f2}
+body.theme-oasis{--bg:#1f1150;--bg2:#55246f;--panel:#3a1c56;--panel2:#5c2c6c;--gold:#ffd08a;--gold2:#e0743f;--blue:#8fe0e6;--muted:#ded8f2}
+body.theme-frost{--bg:#22126a;--bg2:#47289e;--panel:#2e1a78;--panel2:#48309c;--gold:#f3d4ff;--gold2:#a066d8;--blue:#aab8ff;--muted:#ded8f2}
+body.theme-dream{--bg:#2a1d68;--bg2:#60468f;--panel:#3b2870;--panel2:#5a3f8c;--gold:#ffc6de;--gold2:#e2679c;--blue:#a8e0ff;--muted:#ded8f2}
+
+/* شاشات عريضة: الصورة كاملة بدون قص، ونفسها مموهة على الجانبين */
+@media(min-aspect-ratio:3/4){
+ .theme-bg{background-size:cover}
+ body.has-pixel-bg .theme-bg{background-size:auto 100%;background-color:var(--bg)}
+}
+/* وضوح الكلام فوق أي خلفية */
+body.has-pixel-bg .screen.active{text-shadow:0 1px 3px rgba(0,0,0,.75)}
+body.has-pixel-bg .btn,body.has-pixel-bg .btn-ghost,body.has-pixel-bg .btn-small{text-shadow:none}
+body.has-pixel-bg .topbar{background:rgba(6,6,14,.82)}
+body.has-pixel-bg :is(.case-header,.section-head,.screen-head,.tabs){background:rgba(8,8,18,.64);border-radius:14px;padding:8px 12px}
+body.has-pixel-bg .shop-card{background:var(--panel)}
+
+/* أنيميشن الخلفية: transform و opacity فقط */
+.theme-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.theme-fx i{position:absolute;display:block;width:var(--s);height:var(--s);left:var(--x);top:var(--y);background:var(--c);animation:var(--a) var(--t) var(--d) linear infinite;opacity:0}
+.theme-fx .fall{top:-20px;animation-name:fx-fall}
+.theme-fx .petal{border-radius:80% 0 80% 0}
+.theme-fx .round{border-radius:50%}
+.theme-fx .wave{height:3px;width:34px;border-radius:2px}
+.theme-fx .rain{width:4px;height:60px;top:-70px;background:linear-gradient(transparent,var(--c))}
+.theme-fx .heart{clip-path:polygon(50% 100%,0 45%,0 20%,20% 0,50% 18%,80% 0,100% 20%,100% 45%)}
+@keyframes fx-twinkle{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:.9;transform:scale(1.2)}}
+@keyframes fx-fall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}10%,85%{opacity:.75}100%{opacity:0;transform:translate3d(40px,105vh,0) rotate(320deg)}}
+@keyframes fx-rise{0%{opacity:0;transform:translate3d(0,0,0)}20%{opacity:.8}100%{opacity:0;transform:translate3d(16px,-28vh,0)}}
+@keyframes fx-wave{0%,100%{opacity:0;transform:translateX(-18px)}50%{opacity:.65;transform:translateX(18px)}}
+body.fx-paused .theme-fx i{animation-play-state:paused}
+body.reduce-motion .theme-fx{display:none}
+
+/* انتقالات ناعمة */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
+.screen.active{animation:fx-screen .22s ease-out}
+@media(max-width:768px){.screen.active{animation:fx-screen .2s ease-out}}
+@keyframes fx-screen{from{opacity:0;transform:translateY(8px)}}
+button{transition:scale .1s}
+button:not(:disabled):active{scale:.96}
+.shop-card{animation:fx-screen .25s ease-out}
+.modal,.drawer{transition:opacity .2s,display .2s allow-discrete}
+.modal.hidden,.drawer.hidden{opacity:0}
+.modal .modal-card{transition:scale .2s}
+.modal.hidden .modal-card{scale:.95}
+@starting-style{.modal,.drawer{opacity:0}.modal .modal-card{scale:.95}}
+@media(prefers-reduced-motion:reduce){.theme-fx{display:none}.screen.active,.shop-card{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+/* أسماء أزرار القائمة كانت غامقة على خلفية غامقة */
+body.has-pixel-bg .btn-panel,body.has-pixel-bg .btn-panel :is(span,b,small,strong){color:#fff!important;text-shadow:0 1px 3px #000!important}
+body.has-pixel-bg .btn-panel{background:color-mix(in srgb,var(--panel) 86%,transparent)!important}
+body.has-pixel-bg .menu-group-title{background:rgba(8,8,18,.78);color:#fff!important;width:fit-content;border-radius:8px;padding:2px 10px}
+
+body.theme-hacker-skull .theme-bg{background-image:url('../assets/bg-hacker-skull.jpg');background-size:cover;background-position:center 38%;--shade:.16}
+body.theme-midnight .theme-bg{background-image:url('../assets/theme-midnight.svg');background-size:cover;background-position:center bottom;--shade:.12}
+body.theme-redhack .theme-bg{background-image:url('../assets/bg-redhack.jpg');background-size:cover;background-position:center;--shade:.18}
+body.theme-lightning .theme-bg{background-image:url('../assets/bg-lightning.jpg');background-size:cover;background-position:center;--shade:.16}
+body.theme-desert .theme-bg{background-image:url('../assets/bg-desert.png');background-size:cover;background-position:center;--shade:.15}
+body.theme-steel .theme-bg{background-image:url('../assets/bg-steel.png');background-size:cover;background-position:center;--shade:.15}
+body.theme-warzone .theme-bg{background-image:url('../assets/bg-warzone.png');background-size:cover;background-position:center;--shade:.2}
+body.theme-harydev .theme-bg{--shade:.34}

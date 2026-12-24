@@ -1,0 +1,88 @@
+*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+.topbar .coin-pill{background:none!important;border:0!important;box-shadow:none!important;text-shadow:0 1px 3px #000,0 0 6px #000;color:#fff}
+.banner{justify-content:center!important}
+.banner .bn-name{width:100%;text-align:center!important;margin:auto;background:radial-gradient(closest-side,#0009,transparent)}
+#homeBanner .bn-name{--c:#fff;color:var(--c)!important;font-size:clamp(1.8rem,9vw,3rem);-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:0 0 12px var(--c)!important}
+.banner-hacker .home-title{--c:#3dff7a!important;font-family:ui-monospace,monospace;direction:rtl}
+.banner-redhack_b .home-title,.banner-crimson .home-title{--c:#ff4040!important;font-family:ui-monospace,monospace}
+.banner-dragon .home-title,.banner-vip_b .home-title,.banner-gold .home-title,.banner-noir .home-title{--c:#ffd451!important;font-family:serif}
+.banner-snow .home-title,.banner-bolt_b .home-title{--c:#bfe6ff!important}
+.banner-sea .home-title,.banner-ocean .home-title{--c:#6fe6ff!important}
+.banner-sakura_b .home-title{--c:#ffb3d6!important;font-family:serif}
+.banner-city .home-title,.banner-neon .home-title{--c:#2bf0ff!important;letter-spacing:0}
+.banner-forest .home-title{--c:#c8ff7a!important}
+.banner-nebula .home-title{--c:#d9a6ff!important}
+.splash{width:min(100vw,56.49dvh)!important}
+#loadingScreen{overflow:hidden}
+#loadingScreen:before{content:"";position:absolute;inset:-30px;background:url(../assets/splash.jpg) center/cover;filter:blur(18px) brightness(.6)}
+.splash:after{content:"";position:absolute;inset:3% 8% 75%;background:linear-gradient(110deg,transparent 40%,#fff5 50%,transparent 60%) 0 0/300% 100%;mix-blend-mode:overlay;animation:sh 2.4s linear infinite}
+@keyframes sh{from{background-position:100% 0}to{background-position:-50% 0}}
+.theme-fx canvas{width:100%;height:100%}
+.acct{display:grid;gap:8px;margin-top:12px}
+.del{background:#b3261e!important;color:#fff}
+
+/* UI polish: theme previews, skull hacker pack, and touch behavior */
+.brand-mini,.onb-logo{display:none!important}
+#homeBanner{position:relative;z-index:2}
+#homeBanner .banner{min-height:clamp(145px,24vw,260px);display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;border-radius:16px;overflow:hidden}
+#homeBanner .banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0005,#0001,#0005);pointer-events:none}
+#homeBanner .bn-name{position:relative;z-index:1;display:block;width:100%;text-align:center!important;padding:12px 20px;font-weight:1000;letter-spacing:.02em;line-height:1.2}
+.banner-hacker-skull{background-image:url('../assets/bn-hacker-skull.jpg')!important;background-size:cover!important;background-position:center!important}
+.banner-hacker-skull .home-title{--c:#ff424b!important;color:#ff424b!important;font-family:ui-monospace,monospace;text-shadow:0 0 8px #ff263d,0 0 20px #00ff66!important;-webkit-text-stroke:2px #07110b!important}
+.shop-preview.hacker-skull{background-image:url('../assets/thumb-hacker-skull.jpg')!important;background-size:cover!important;background-position:center 38%!important}
+.shop-preview.midnight{background-image:url('../assets/theme-midnight.svg')!important;background-size:cover!important;background-position:center!important}
+.shop-preview.redhack{background-image:url('../assets/bg-redhack.jpg')!important;background-size:cover!important}
+.shop-preview.lightning{background-image:url('../assets/bg-lightning.jpg')!important;background-size:cover!important}
+.shop-preview.island{background-image:url('../assets/thumb-island.jpg')!important;background-size:cover!important}
+.shop-preview.oasis{background-image:url('../assets/thumb-oasis.jpg')!important;background-size:cover!important}
+.shop-preview.sakura{background-image:url('../assets/thumb-sakura.jpg')!important;background-size:cover!important}
+.shop-preview.frost{background-image:url('../assets/thumb-frost.jpg')!important;background-size:cover!important}
+.shop-preview.desert{background-image:url('../assets/bg-desert.png')!important;background-size:cover!important}
+.shop-preview.steel{background-image:url('../assets/bg-steel.png')!important;background-size:cover!important}
+.shop-preview.warzone{background-image:url('../assets/bg-warzone.png')!important;background-size:cover!important}
+.shop-preview{position:relative;overflow:hidden}
+.shop-preview:after{content:"";position:absolute;inset:-35%;pointer-events:none;opacity:.48;background:linear-gradient(115deg,transparent 35%,#fff5 49%,transparent 62%);transform:translateX(-65%);animation:themeCardShine 5.5s ease-in-out infinite}
+.shop-preview.midnight:before,.shop-preview.hacker-skull:before,.shop-preview.redhack:before,.shop-preview.harydev:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 12px,#00ff6620 13px 14px);animation:themeCodeDrift 7s linear infinite}
+.shop-preview.midnight:before{background:radial-gradient(circle at 72% 28%,#e4c7ff88 0 2px,transparent 3px),radial-gradient(circle at 30% 45%,#fff8 0 1px,transparent 2px),radial-gradient(circle at 54% 18%,#fff8 0 1px,transparent 2px);animation:themeStars 4s ease-in-out infinite alternate}
+@keyframes themeCardShine{0%,18%{transform:translateX(-75%)}55%,100%{transform:translateX(75%)}}
+@keyframes themeCodeDrift{from{background-position:0 -80px}to{background-position:0 180px}}
+@keyframes themeStars{from{opacity:.35;filter:brightness(.8)}to{opacity:.95;filter:brightness(1.5)}}
+#screen-menu .menu-hero{padding-top:8px}
+#screen-menu .main-footer{display:none}
+#profileChip .pc-txt{margin-inline:auto;text-align:center}
+.banner:not(#homeBanner .banner) .bn-name{display:flex;align-items:center;justify-content:center;text-align:center!important;min-width:0;overflow-wrap:anywhere}
+/* Keep the game title exclusive to the home banner: mask the title embedded in the legacy splash artwork. */
+.splash{position:relative}
+.splash:before{content:"";position:absolute;z-index:2;left:5%;right:5%;top:19%;height:33%;background:linear-gradient(135deg,#111b2b,#101827 55%,#141a28);border:1px solid #ffffff12;border-radius:12px;box-shadow:0 0 28px #0009;pointer-events:none}
+.splash img{position:relative;z-index:1}
+.splash:after{z-index:3}
+
+/* The three stacked account counters are removed from the profile card only. */
+#profileChip.banner{background-size:cover!important;background-position:center!important;border:1px solid #ffffff44!important;box-shadow:0 3px 12px #0008!important;max-width:min(46vw,280px);}
+#profileChip .pc-txt{display:block;min-width:0;max-width:100%;}
+#profileChip .pc-txt b,#profileChip .pc-txt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+body.has-pixel-bg .theme-bg::after{background:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,.27))!important}
+
+
+
+/* Investigator progress: evidence-file route, separate from the retired pass UI. */
+.progress-panel{background:linear-gradient(145deg,#17233a,#101827 58%,#211b30)!important;border:1px solid #b9a5ff33;overflow:hidden}
+.investigator-progress-head{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid #ffffff1c;border-radius:16px;background:linear-gradient(110deg,#202f4bdf,#181c31e8);margin:12px 0 18px}
+.progress-level{min-width:82px;text-align:center;border-inline-end:1px solid #ffffff24;padding-inline-end:14px}
+.progress-level small,.progress-xp small{display:block;color:#c7d1e5;font-size:.68rem}
+.progress-level b{font-size:2.4rem;line-height:1.2;color:#ffe19a;text-shadow:0 0 16px #ffd76b66}
+.progress-xp{flex:1;min-width:0}.progress-xp-line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.76rem;margin-bottom:8px}.investigator-bar{height:11px;background:#080e1b;border:1px solid #ffffff25;border-radius:99px;overflow:hidden}.investigator-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5fe0c1,#b8a1ff,#ffe19a);border-radius:99px;box-shadow:0 0 14px #9d8cff99;transition:width .35s ease}
+.case-map-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}.case-map-heading b,.case-map-heading small{display:block}.case-map-heading small{color:var(--muted);font-size:.7rem}
+.investigator-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:relative}
+.investigator-stop{position:relative;min-width:0}.stop-file{height:100%;min-height:154px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:13px;border-radius:13px;border:1px solid #ffffff22;background:linear-gradient(145deg,#26354c,#151d2d);box-shadow:0 7px 18px #0004;position:relative;overflow:hidden}
+.stop-file:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:#77849a}.investigator-stop.ready .stop-file{border-color:#60d9b477;background:linear-gradient(145deg,#194b4a,#172a3a)}.investigator-stop.ready .stop-file:before{background:#5fe0c1}.investigator-stop.claimed .stop-file{opacity:.72;border-color:#d6bd6b66}.investigator-stop.claimed .stop-file:before{background:#d6bd6b}.investigator-stop.grand-stop .stop-file{background:linear-gradient(145deg,#4c3a17,#2b2430);border:1px solid #ffe19a99;box-shadow:0 0 22px #f5c45122}.stop-icon{font-size:1.8rem}.stop-level{font-size:.65rem;color:#c4cce0}.stop-file b{font-size:.9rem}.stop-file small{font-size:.7rem;color:#d0d7e7;margin-bottom:auto}.stop-file .btn{align-self:stretch}.progress-menu-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#e34b58;color:white;font-size:.68rem;font-weight:900;margin-inline-start:5px}.progress-menu-badge.hidden{display:none}
+.theme-card-fx,.banner-fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
+.shop-preview .theme-card-fx{z-index:2;opacity:.95}.shop-preview>img{position:relative;z-index:0}.banner{position:relative;isolation:isolate}.banner:before,.banner:after{z-index:0}.banner .banner-fx{z-index:1}.banner .bn-name{z-index:3!important}.banner-hacker-skull .home-title{animation:skullTitlePulse 3.1s ease-in-out infinite alternate}.banner-hacker-skull .banner-fx{mix-blend-mode:screen}
+#profileChip.banner{position:relative;overflow:hidden;isolation:isolate}#profileChip .pc-txt{position:relative;z-index:3}
+.shop-preview.midnight{background-image:url('../assets/theme-midnight.svg')!important;background-size:cover!important}
+.shop-preview.hacker-skull{background-image:url('../assets/thumb-hacker-skull.jpg')!important;background-size:cover!important;background-position:center 38%!important}
+@keyframes skullTitlePulse{from{text-shadow:0 0 5px #ff263d,0 0 9px #00ff6655}to{text-shadow:0 0 12px #ff263d,0 0 25px #00ff66}}
+@media(max-width:560px){.investigator-track{grid-template-columns:1fr}.investigator-progress-head{gap:10px;padding:12px}.progress-level{min-width:65px}.progress-level b{font-size:2rem}.case-map-heading{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.investigator-bar i,.banner-hacker-skull .home-title{transition:none;animation:none!important}}
+.rc-icon img{width:100%;height:100%;max-width:112px;max-height:112px;object-fit:contain;border-radius:12px;image-rendering:pixelated;filter:drop-shadow(0 5px 12px #0008)}

@@ -1,0 +1,36 @@
+
+.admin-panel{max-width:980px}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.admin-tabs .active{outline:2px solid var(--accent,#e7b94d)}.admin-view{display:grid;gap:14px}.admin-card{background:var(--panel2,rgba(10,15,30,.72));border:1px solid var(--line,rgba(255,255,255,.12));border-radius:16px;padding:16px;display:grid;gap:10px}.admin-card h3{margin:0}.admin-card label{font-size:.9rem;color:var(--muted,#b8bfd0)}.admin-inline{display:flex;gap:8px;align-items:center}.admin-inline input{flex:1;min-width:0}.admin-card input,.admin-card select{width:100%;min-height:42px;border-radius:10px;padding:9px 12px;background:var(--input-bg,rgba(0,0,0,.25));color:inherit;border:1px solid var(--line,rgba(255,255,255,.18))}.admin-result,.admin-logs{padding:12px;border-radius:12px;background:rgba(0,0,0,.18);overflow-wrap:anywhere}.admin-log{padding:9px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.12));font-size:.9rem}.admin-log:last-child{border:0}.admin-panel .hint{margin:0}@media(max-width:600px){.admin-inline{flex-direction:column;align-items:stretch}.admin-inline .btn{width:100%}}
+
+
+/* لوحة HARY-DEV الجديدة */
+.admin-panel{max-width:900px}
+.admin-self-row,.admin-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+.admin-self-row{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.24);margin-bottom:14px}
+.admin-self-row span{direction:ltr;opacity:.75}
+
+.admin-section{display:grid;gap:10px;padding:14px;margin:12px 0;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.2)}
+.admin-section h3{margin:0;color:var(--gold)}
+
+.admin-search-row,.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.admin-grid label,.admin-section>label{display:grid;gap:6px;font-size:.88rem;font-weight:800}
+.admin-grid input,.admin-grid select,.admin-section input,.admin-section select{width:100%;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:#111528;color:var(--ink,#fff);font:inherit}
+
+.admin-search-row .onb-input{width:auto;text-align:start;font-size:1rem}
+.admin-msg{min-height:1.2em;margin:0;color:#ff9c91;font-size:.9rem}
+.admin-player-card{padding:12px;border-radius:12px;background:rgba(255,210,80,.08);border:1px solid var(--gold);display:grid;gap:5px}
+.admin-player-card b{font-size:1.1rem}
+.admin-player-card small{opacity:.75;direction:ltr}
+
+.admin-muted{margin:0;opacity:.7;font-size:.85rem}
+.admin-list{display:grid;gap:8px}
+.admin-list-item{padding:10px;border-radius:10px;background:rgba(0,0,0,.28);display:grid;gap:6px}
+.admin-list-item .line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.admin-list-item small{opacity:.75}
+.admin-list-item .actions{display:flex;gap:6px;flex-wrap:wrap}
+.admin-list-item .actions button{font-size:.78rem;padding:6px 10px}
+
+.admin-panel .hidden{display:none!important}
+.admin-search-row,.admin-grid{grid-template-columns:1fr}
+.admin-section{padding:11px}
+.admin-panel{padding:12px}

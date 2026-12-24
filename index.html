@@ -1,0 +1,392 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#101426">
+<title>مين المذنب — لعبة تحقيق عربية</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/account.css">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="css/packs.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></symbol>
+<symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+<symbol id="ic-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></symbol>
+<symbol id="ic-cart" viewBox="0 0 24 24"><path d="M3 4h3l2.5 11h10L21 7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/></symbol>
+<symbol id="ic-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.3.3-2.5 1.7-2.5H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></symbol>
+<symbol id="ic-ticket" viewBox="0 0 24 24"><path d="M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 8v10" stroke-dasharray="2 2"/></symbol>
+<symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/></symbol>
+<symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></symbol>
+<symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/></symbol>
+<symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="ic-robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 17h6"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/></symbol>
+<symbol id="ic-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 9.6l6.2-.9z"/></symbol>
+<symbol id="ic-coin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="#f5c451" stroke="#8a5a0b" stroke-width="2"/><circle cx="16" cy="16" r="11" fill="#ffd96b" stroke="#c98a1a" stroke-width="1.2"/><path d="M11 17.6c0-4.2 1.6-7.2 5-7.2s5 3 5 7.2c-1.4.6-3.2.9-5 .9s-3.6-.3-5-.9z" fill="#4a2e14" stroke="none"/><path d="M13.4 11.4c1.2-.5 4-.5 5.2 0" fill="none" stroke="#2a1808" stroke-width="1"/><path d="M11.2 15.7c1.4.5 3 .8 4.8.8s3.4-.3 4.8-.8" fill="none" stroke="#f5c451" stroke-width="1.4"/><path d="M6.8 19c0-1.5 4-2.6 9.2-2.6s9.2 1.1 9.2 2.6c0 1.6-4 2.7-9.2 2.7S6.8 20.6 6.8 19z" fill="#3b2410" stroke="#1d1005" stroke-width=".8"/><path d="M9 11.5c1.2-2.4 2.8-3.6 4.6-4" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/></symbol>
+<symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="ic-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="ic-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="ic-fire" viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></symbol>
+<symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+<symbol id="ic-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/></symbol>
+<symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="ic-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5.5"/><path d="M8.5 10 6 3h4l2 4 2-4h4l-2.5 7"/></symbol>
+</defs></svg>
+<div id="loadingScreen" class="loading-screen">
+  <canvas id="pixelScene" width="192" height="108" aria-hidden="true"></canvas>
+  <div class="load-bg"></div>
+  <div class="splash"><img src="assets/splash.jpg" alt="مين المذنب"><div class="load-bar"><span id="loadFill"></span></div><p class="load-status" id="loadStatus">جاري فتح ملفات القضية...</p></div>
+</div>
+
+<div class="theme-bg" aria-hidden="true"></div>
+<div class="theme-fx" aria-hidden="true"></div>
+<div class="bg-fx" aria-hidden="true">
+  <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span>
+  <span class="dust d1"></span><span class="dust d2"></span><span class="dust d3"></span><span class="dust d4"></span>
+  <span class="scanline"></span>
+</div>
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <button class="profile-chip hidden" id="profileChip" aria-label="Profile"><span class="pc-txt"><b id="pcName"></b><small>ID <span id="pcId"></span> · Lv <span id="pcLv">1</span></small></span></button>
+    
+    <div class="pills"><div class="coin-pill" id="coinPill"><span class="coin-icon"><svg class="ic "><use href="#ic-coin"/></svg></span><span id="coinCount">0</span></div></div>
+  </header>
+
+  <main id="screens">
+    <section id="screen-onboard" class="screen">
+      <div class="panel narrow onb">
+        <div class="onb-step" id="onbLang">
+          <h2>اختر اللغة · Choose language</h2>
+          <div class="lang-btns"><button class="btn btn-gold big" data-lang="ar">العربية</button><button class="btn btn-gold big" data-lang="en">English</button></div>
+        </div>
+        <div class="onb-step hidden" id="onbName">
+          <h2 data-i18n="onb_name_title"></h2>
+          <input id="onbNameInput" class="onb-input" maxlength="16" autocomplete="off" spellcheck="false" data-i18n-ph="onb_name_ph">
+          <p class="onb-err" id="onbErr" role="alert"></p>
+          <p class="hint" data-i18n="onb_name_hint"></p>
+          <button class="btn btn-gold big" id="onbContinue" data-i18n="onb_continue"></button>
+        </div>
+        <div class="onb-step hidden" id="onbDone">
+          <h2><span data-i18n="onb_welcome"></span> <b id="onbWelcomeName"></b></h2>
+          <p class="hint" data-i18n="onb_your_id"></p>
+          <button class="id-box" id="onbIdBtn" title="copy"><b id="onbIdVal"></b><span data-i18n="onb_copy"></span></button>
+          <p class="hint" data-i18n="onb_locked"></p>
+          <button class="btn btn-gold big" id="onbStart" data-i18n="onb_start"></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-menu" class="screen"><div id="homeBanner"></div>
+      <div class="menu-hero">
+        <div class="menu-actions">
+          <div class="theme-art" aria-hidden="true"></div>
+          <button class="btn btn-primary big" id="btnStart">ابدأ اللعب <small>تحقيق جديد</small></button>
+          <div class="action-groups">
+            <div class="menu-group"><div class="menu-group-title">الألعاب</div><div class="action-grid">
+              <button class="btn btn-panel quick-btn" id="btnQuick"><svg class="ic "><use href="#ic-bolt"/></svg> وضع سريع</button>
+              <button class="btn btn-panel bot-btn" id="btnBot"><svg class="ic "><use href="#ic-robot"/></svg> لعب مع البوتات</button>
+              <button class="btn btn-panel online-btn" id="btnOnline"><svg class="ic "><use href="#ic-globe"/></svg> الغرف الأونلاين</button>
+            </div></div>
+            <div class="menu-group"><div class="menu-group-title">المكافآت والمتجر</div><div class="action-grid">
+              <button class="btn btn-panel progress-btn" id="btnInvestigatorProgress"><svg class="ic "><use href="#ic-folder"/></svg> تقدم المحقق <span id="progressMenuBadge" class="progress-menu-badge hidden">0</span></button>
+              <button class="btn btn-panel " id="btnShop"><svg class="ic "><use href="#ic-cart"/></svg> المتجر</button>
+              <button class="btn btn-panel " id="btnThemes"><svg class="ic "><use href="#ic-folder"/></svg> الحقيبة</button>
+              <button class="btn btn-panel " id="btnCodes"><svg class="ic "><use href="#ic-ticket"/></svg> الأكواد</button>
+            </div></div>
+            <div class="menu-group"><div class="menu-group-title">المزيد</div><div class="action-grid">
+              <button class="btn btn-panel " id="btnCases"><svg class="ic "><use href="#ic-folder"/></svg> القضايا</button>
+              <button class="btn btn-panel " id="btnAchievements"><svg class="ic "><use href="#ic-trophy"/></svg> الإنجازات</button>
+              <button class="btn btn-panel " id="btnHow"><svg class="ic "><use href="#ic-book"/></svg> كيف ألعب</button>
+              <button class="btn btn-panel " id="btnSettings"><svg class="ic "><use href="#ic-gear"/></svg> الإعدادات</button>
+            </div></div>
+          </div>
+        </div>
+      </div>
+      <footer class="main-footer">© 2026 — جميع الحقوق محفوظة</footer>
+    </section>
+
+    
+
+    
+    <section id="screen-online" class="screen">
+      <div class="panel narrow online-panel">
+        <div class="panel-head"><button class="back-btn" id="onlineBackBtn" aria-label="رجوع">✕</button><div><h2>الغرف الأونلاين</h2><p>العب مع أصدقائك من أجهزة مختلفة</p></div><span class="online-status" title="حالة الاتصال"><i id="onlineDot" class="online-dot"></i></span></div>
+        <div id="onlineHome">
+          <div class="online-card">
+            <h3>إنشاء غرفة</h3>
+            <p class="hint">أنشئ غرفة جديدة وشارك الكود مع أصحابك. تختار وضع اللعب من داخل الغرفة.</p>
+            <button class="btn btn-gold big" id="createRoomBtn">إنشاء غرفة جديدة</button>
+          </div>
+          <div class="online-or"><span>أو</span></div>
+          <div class="online-card">
+            <h3>دخول غرفة</h3>
+            <input id="roomCodeInput" class="code-input room-input" type="text" placeholder="XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5">
+            <button class="btn btn-primary big" id="joinRoomBtn">دخول الغرفة</button>
+          </div>
+          <p class="onb-err" id="onlineErr" role="alert"></p>
+        </div>
+        <div id="onlineLobby" class="hidden">
+          <div class="lobby-code"><span>كود الغرفة</span><button class="lobby-code-btn" id="lobbyCodeBtn" title="نسخ"><b id="lobbyCode">—</b></button></div>
+          <div class="online-mode" id="onlineModeWrap">
+            <label class="field-label" for="onlineModeSelect">وضع اللعب</label>
+            <select id="onlineModeSelect"><option value="classic">وضع التحقيق — محقق + مذنب + أبرياء</option></select>
+          </div>
+          <ul class="player-list" id="onlinePlayerList"></ul>
+          <p class="hint" id="onlineLobbyHint">—</p>
+          <button class="btn btn-gold big" id="startOnlineBtn" disabled>بدء اللعبة</button>
+          <button class="btn btn-ghost" id="leaveRoomBtn">مغادرة الغرفة</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-bot" class="screen">
+      <div class="panel narrow center-panel">
+        <div class="panel-head" style="text-align:right"><button class="back-btn" data-back="menu">✕</button><div><h2>اللعب مع البوتات</h2><p>قضية فردية — عملات ونقاط خبرة للاعب</p></div></div>
+        <div class="bot-hero">🤖</div>
+        <h3>اختر عدد البوتات</h3>
+        <div class="bot-counts" id="botCounts">
+          <button class="bot-count active" data-bots="3">3</button><button class="bot-count" data-bots="4">4</button><button class="bot-count" data-bots="5">5</button><button class="bot-count" data-bots="6">6</button><button class="bot-count" data-bots="7">7</button>
+        </div>
+        <div class="xp-note">🏆 الفوز يمنحك <b>40 عملة</b> و<b>85 XP</b> لمستوى اللاعب، والخسارة <b>10 عملة</b> (العملات لأول 5 ماتشات في اليوم بس) و<b>35 XP</b>. وتتقدم في مستوى المحقق مع كل قضية.</div>
+        <button class="btn btn-gold big" id="startBotGameBtn">ابدأ القضية</button>
+        <button class="btn btn-ghost" data-back="menu">العودة</button>
+      </div>
+    </section>
+    <section id="screen-progress" class="screen">
+      <div class="panel wide progress-panel">
+        <div class="panel-head"><button class="back-btn" data-back="menu">✕</button><div><h2>تقدم المحقق</h2><p>خريطة القضية — اجمع الأدلة وافتح الهدايا مع كل مستوى</p></div><span class="count-badge" id="progressReadyBadge">0 هدايا جاهزة</span></div>
+        <div class="investigator-progress-head"><div class="progress-level"><small>مستواك الحالي</small><b id="progressLevel">1</b></div><div class="progress-xp"><div class="progress-xp-line"><b id="progressXpText">0 / 83 XP</b><span id="progressNextText">المحطة التالية: المستوى 5</span></div><div class="investigator-bar"><i id="investigatorBar"></i></div><small id="progressRemain">متبقي 4 مستويات للمحطة التالية</small></div></div>
+        <div class="case-map-heading"><div><b>خريطة الأدلة</b><small>كل محطة ملف قضية جديد</small></div><button class="btn btn-gold small" id="claimAllProgress">استلام الكل</button></div>
+        <div id="investigatorTrack" class="investigator-track"></div><div id="investigatorRewards"></div>
+      </div>
+    </section>
+
+    <section id="screen-setup" class="screen">
+      <div class="panel wide">
+        <div class="panel-head"><button class="back-btn" data-back="menu">✕</button><div><h2>غرفة المحققين</h2><p>أضف من 3 إلى 12 لاعبًا للبدء</p></div><span class="count-badge" id="playerCountBadge">0 / 12</span></div>
+        <div class="setup-grid">
+          <div>
+            <label class="field-label">اسم اللاعب</label>
+            <div class="add-row"><input id="playerName" maxlength="16" placeholder="اكتب الاسم هنا..." autocomplete="off"><button class="btn btn-primary" id="addPlayerBtn">إضافة</button></div>
+            <p class="hint" id="setupHint">الحد الأدنى 3 لاعبين والحد الأقصى 12.</p>
+            <ul class="player-list" id="playerList"></ul>
+          </div>
+          <div class="setup-side">
+            <div class="case-ticket">
+              <div class="ticket-top">بطاقة القضية</div>
+              <div class="ticket-icon">🗂️</div>
+              <h3>قضية عشوائية</h3>
+              <p>قصة كاملة، شخصيات، أدلة متدرجة، شهادات وتناقضات. مدة اللعب 15–25 دقيقة.</p>
+              <div class="ticket-meta"><span>👥 3–12</span><span>⏱️ 15–25 د</span><span>🔒 أدوار سرية</span></div>
+            </div>
+            <div class="mode-picker" id="modePicker">
+              <button class="mode-btn active" data-mode="classic"><b>وضع التحقيق</b><small>محقق + مذنب + أبرياء</small></button>
+            </div>
+            <button class="btn btn-gold big" id="beginRolesBtn" disabled>توزيع الأدوار وبدء اللعبة</button>
+            <button class="btn btn-ghost" id="randomNamesBtn">أسماء تجريبية سريعة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-roles" class="screen">
+      <div class="panel narrow center-panel">
+        <div class="eyebrow">مرحلة سرية</div>
+        <h2 id="rolePassTitle">مرر الجهاز إلى اللاعب</h2>
+        <p id="rolePassName" class="big-name">—</p>
+        <div class="pass-device">📱</div>
+        <p class="muted">تأكد أن اللاعبين الآخرين لا يرون الشاشة. بعد قراءة البطاقة، أخفها قبل تمرير الجهاز.</p>
+        <button class="btn btn-primary big" id="showRoleBtn">أظهر بطاقتي السرية</button>
+        <div id="roleCard" class="role-card hidden">
+          <div class="role-stamp" id="roleStamp">دورك</div>
+          <h3 id="roleTitle">—</h3>
+          <p id="roleDesc">—</p>
+          <div class="role-tip" id="roleTip">—</div>
+        </div>
+        <button class="btn btn-gold big hidden" id="hideRoleBtn">إخفاء البطاقة ومتابعة</button>
+      </div>
+    </section>
+
+    <section id="screen-case" class="screen">
+      <div class="case-header">
+        <div><span class="chapter" id="caseChapter">الفصل الأول</span><h2 id="caseTitle">—</h2><div id="onlineRoleBadge" class="online-role-badge hidden">—</div></div>
+        <button class="btn btn-small" id="evidenceBookBtn">📔 دفتر الأدلة <span id="evidenceCount">0</span></button>
+      </div>
+      <div class="case-layout">
+        <aside class="case-progress" id="stageTracker"></aside>
+        <div class="case-main" id="caseContent"></div>
+        <aside class="case-side">
+          <div class="detective-card"><div><span>المحقق المسؤول</span><b id="detectiveName">—</b></div></div>
+          <div class="mini-log" id="caseLog"></div>
+          <button class="btn btn-ghost small" id="pauseExitBtn">حفظ والخروج</button>
+        </aside>
+      </div>
+    </section>
+
+    
+    <section id="screen-social" class="screen">
+      <div class="panel narrow center-panel social-panel">
+        <div class="eyebrow">وضع الأفراد • بدون محقق</div>
+        <h2>الجميع مشتبه بهم</h2>
+        <p class="muted">أحد اللاعبين هو المذنب، والباقي أبرياء. لا يوجد محقق. ناقشوا، راقبوا التصرفات، ثم صوّتوا سرًا.</p>
+        <div class="social-badge"><span>🕶️</span><b>مذنب واحد</b></div>
+        <div id="onlineSocialRole" class="online-role-card hidden">—</div>
+        <div class="social-tips">
+          <div>🗣️ اعرضوا آراءكم دون كشف بطاقاتكم.</div>
+          <div>🤔 راقبوا من يحاول توجيه الاتهام بسرعة.</div>
+          <div>🔒 التصويت سري، والنتيجة بعد اكتمال الجميع.</div>
+        </div>
+        <button class="btn btn-gold big" id="socialVoteBtn">بدء التصويت السري</button>
+      </div>
+    </section>
+
+    <section id="screen-vote" class="screen">
+      <div class="panel narrow center-panel">
+        <div class="eyebrow">التصويت السري</div>
+        <h2>من هو المذنب؟</h2>
+        <p class="muted">اختيارك سري تمامًا. لن تظهر النتائج قبل انتهاء تصويت جميع اللاعبين.</p>
+        <p class="big-name" id="voterName">—</p>
+        <div class="suspect-grid" id="suspectGrid"></div>
+        <button class="btn btn-gold big" id="confirmVoteBtn" disabled>تأكيد الصوت</button>
+        <div class="vote-progress"><span id="voteProgressText">0 / 0</span><div class="bar"><i id="voteProgressBar"></i></div></div>
+        <div id="onlineVoteWait" class="online-vote-wait hidden"><div>✓</div><h3>تم تسجيل صوتك بسرية</h3><p>بانتظار بقية اللاعبين...</p></div>
+      </div>
+    </section>
+
+    <section id="screen-result" class="screen">
+      <div id="resultContent" class="result-wrap"></div>
+    </section>
+
+    
+    <section id="screen-achievements" class="screen">
+      <div class="panel wide">
+        <div class="panel-head"><button class="back-btn" data-back="menu">✕</button><div><h2>الإنجازات</h2><p>شاراتك في مكتب التحقيق</p></div><span class="count-badge" id="achCount">0 / 8</span></div>
+        <div id="achievementGrid" class="ach-grid"></div>
+      </div>
+    </section>
+
+    <section id="screen-cases" class="screen">
+      <div class="panel wide">
+        <div class="panel-head"><button class="back-btn" data-back="menu">✕</button><div><h2>أرشيف القضايا</h2><p>آخر القضايا التي لعبتموها</p></div></div>
+        <div id="caseArchive"></div>
+      </div>
+    </section>
+
+    <section id="screen-shop" class="screen">
+      <div class="panel wide">
+        <div class="panel-head"><button class="back-btn" data-back="menu">✕</button><div><h2>متجر التحقيقات</h2><p>ثيمات وعناصر تجميلية دائمة</p></div><div class="coin-pill"><span class="coin-icon"><svg class="ic "><use href="#ic-coin"/></svg></span><span class="shopCoins">0</span></div></div>
+        <div class="tabs" id="shopTabs"><button class="tab active" data-shop-tab="themes">الثيمات</button><button class="tab" data-shop-tab="decor">الديكورات</button><button class="tab" data-shop-tab="banners">البنرات</button><button class="tab" data-shop-tab="packs">الباكدجات</button></div>
+        <div id="shopGrid" class="shop-grid"></div>
+      </div>
+    </section>
+
+    <section id="screen-bag" class="screen"><div class="panel wide"><div class="panel-head"><button class="back-btn" data-back="menu">✕</button><div><h2>الحقيبة</h2></div></div><div class="tabs" id="bagTabs"></div><div id="bagGrid" class="shop-grid"></div></div></section>
+    <section id="screen-themes" class="screen">
+      <div class="panel wide">
+        <div class="panel-head"><button class="back-btn" data-back="menu">✕</button><div><h2>الثيمات</h2><p>غيّر أجواء مكتب التحقيق</p></div></div>
+        <div id="themeGrid" class="shop-grid"></div>
+      </div>
+    </section>
+
+    <section id="screen-codes" class="screen">
+      <div class="panel narrow">
+        <div class="panel-head"><button class="back-btn" data-back="menu">✕</button><div><h2 data-i18n="codes_title">الأكواد</h2><p data-i18n="codes_sub">اكتب كودًا لفتح مكافأة</p></div></div>
+        <div class="code-public" id="codePublic"><span data-i18n="code_gift_label"></span><b>SAB-DEV</b></div>
+        <div class="code-box">
+          <input id="codeInput" class="code-input" type="text" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40">
+          <button class="btn btn-gold" id="btnRedeem">تفعيل الكود</button>
+          <p class="code-hint" data-i18n="code_once"></p>
+          <p class="code-msg" id="codeMsg" role="alert"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-admin" class="screen">
+    <div class="panel wide admin-panel">
+      <div class="panel-head"><button class="back-btn" id="adminClose">✕</button><div><h2>لوحة الأدمن</h2><p>HARY-DEV · إدارة الحسابات</p></div><span class="count-badge">DEV</span></div>
+      <div class="admin-self-row"><b id="adminSelfName">—</b><span id="adminSelfId">—</span><button class="btn btn-small" id="adminSelfTarget">اختيار حسابي</button></div>
+      <div class="admin-section"><h3>البحث عن لاعب</h3><div class="admin-search-row"><input id="adminSearchInput" class="onb-input" placeholder="اسم اللاعب أو ID" autocomplete="off"><button class="btn btn-gold" id="adminSearchBtn">بحث</button></div><p id="adminSearchMsg" class="admin-msg" role="status"></p><div id="adminPlayerCard" class="admin-player-card hidden"></div></div>
+      <div id="adminActions" class="hidden">
+        <div class="admin-section"><h3>إضافة رصيد</h3><div class="admin-grid"><label>النوع<select id="adminCurrency"><option value="coins">عملات</option><option value="tokens">تانك كوين</option></select></label><label>الكمية<input id="adminAmount" type="number" min="1" max="100000000" value="100"></label></div><button class="btn btn-gold" id="adminGiveCurrency">إضافة الرصيد</button></div>
+        <div class="admin-section"><h3>فتح محتوى</h3><div class="admin-grid"><label>القسم<select id="adminItemKind"><option value="pack">باكدج</option><option value="theme">ثيم</option><option value="banner">بانر</option></select></label><label>العنصر<select id="adminItemId"></select></label></div><button class="btn btn-gold" id="adminUnlockItem">إضافة للحقيبة</button></div>
+        <div class="admin-section"><h3>المستوى</h3><p class="admin-muted">يرفع مستوى المحقق إلى 100. لا يضيف أو يعيد نظام Battle Pass.</p><button class="btn btn-gold" id="adminMaxLevel">ليفل ماكس</button></div>
+        <div class="admin-section"><h3>الحظر</h3><label>سبب الحظر<input id="adminBanReason" class="onb-input" maxlength="300" placeholder="اكتب سبب الحظر"></label><div class="admin-grid"><label>نوع الحظر<select id="adminBanType"><option value="temporary">مؤقت</option><option value="permanent">نهائي</option></select></label><label id="adminBanDurationWrap">المدة<select id="adminBanDuration"><option value="3600000">ساعة</option><option value="86400000">يوم</option><option value="259200000">3 أيام</option><option value="604800000">أسبوع</option><option value="2592000000">شهر (30 يوم)</option><option value="custom">عدد أيام مخصص</option></select></label></div><label id="adminBanCustomWrap" class="hidden">عدد الأيام<input id="adminBanCustomDays" type="number" min="0.01" max="3650" step="0.01" value="2"></label><button class="btn btn-danger" id="adminBanBtn">تأكيد الحظر</button></div>
+      </div>
+      <div class="admin-section"><div class="admin-section-head"><h3>قائمة المحظورين</h3><button class="btn btn-small" id="adminRefreshBans">تحديث</button></div><div id="adminBansList" class="admin-list">—</div></div>
+      <div class="admin-section"><div class="admin-section-head"><h3>سجل العمليات</h3><button class="btn btn-small" id="adminRefreshLogs">تحديث</button></div><div id="adminLogsList" class="admin-list">—</div></div>
+      <button class="btn btn-ghost" id="adminLogout">إغلاق وضع المطور</button>
+    </div>
+  </section>
+
+    <section id="screen-settings" class="screen">
+      <div class="panel narrow">
+        <div class="panel-head"><button class="back-btn" data-back="menu">✕</button><div><h2>الإعدادات</h2><p>الصوت والعرض والبيانات</p></div></div>
+        <div class="settings-list">
+          <div class="setting-row"><div><b>مستوى الصوت</b><small id="volumeLabel">80%</small></div><input type="range" id="volumeRange" min="0" max="100" value="80"></div>
+          <div class="setting-row"><div><b>الأصوات اللعبة (اقفلها للكتم)ية</b><small>نقرات، أدلة، انتقالات</small></div><label class="switch"><input type="checkbox" id="sfxToggle" checked><span></span></label></div>
+          <div class="setting-row"><div><b>موسيقى شاشة البداية</b><small>لحن غامض قصير عند فتح اللعبة</small></div><label class="switch"><input type="checkbox" id="introMusicToggle" checked><span></span></label></div>
+          <div class="setting-row"><div><b>اللغة</b><small>لغة الواجهة الحالية</small></div><select id="languageSelect"><option value="ar">العربية</option></select></div>
+          <div class="setting-row"><div><b>تعتيم الشاشة</b><small id="dimLabel">18%</small></div><input type="range" id="dimRange" min="0" max="50" value="18"></div>
+          <div class="setting-row"><div><b>تقليل الحركة</b><small>إيقاف بعض المؤثرات البصرية</small></div><label class="switch"><input type="checkbox" id="motionToggle"><span></span></label></div>
+          <div class="setting-row"><div><b>اختبار الصوت</b><small>تشغيل نغمة سريعة للتأكد من مستوى الصوت</small></div><button class="btn btn-small" id="testSoundBtn">🔊 تجربة</button></div>
+          <div class="setting-row hidden" id="developerModeRow"><div><b>وضع المطور</b><small>إدارة اللاعبين ومحتويات الحسابات والحظر</small></div><button class="btn btn-gold" id="developerModeBtn">فتح لوحة الأدمن</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="profileModal" class="pm hidden" role="dialog"><div class="pm-card">
+    <div id="pmBanner" class="pm-banner hidden"></div>
+    <h3 data-i18n="prof_title"></h3>
+    <div class="pm-row"><span data-i18n="prof_name"></span><b id="pmName"></b><i title="locked">🔒</i></div>
+    <div class="pm-row"><span data-i18n="prof_id"></span><b id="pmId"></b><i title="locked">🔒</i></div>
+    <button class="btn btn-small" id="pmCopy" data-i18n="onb_copy"></button>
+    <div class="menu-strip pm-stats">
+      <div><b id="statCases">0</b><span>قضية محلولة</span></div>
+      <div><b id="statWins">0</b><span>انتصار</span></div>
+      <div><b id="statRate">0%</b><span>نسبة النجاح</span></div>
+    </div>
+    <button class="btn btn-ghost" id="pmClose" data-i18n="close"></button>
+  </div></div>
+  <div id="rewardCut" class="rc hidden" role="dialog"><div class="rc-rays"></div><div class="rc-card">
+    <div class="rc-icon" id="rcIcon">🎁</div><h3 id="rcTitle"></h3><ul id="rcList"></ul>
+    <button class="btn btn-gold" id="rcSkip" data-i18n="reward_continue"></button>
+    <span class="rc-sp" style="--dx:-120px;--dy:-90px"></span><span class="rc-sp" style="--dx:120px;--dy:-100px"></span><span class="rc-sp" style="--dx:-90px;--dy:80px"></span><span class="rc-sp" style="--dx:100px;--dy:90px"></span><span class="rc-sp" style="--dx:0px;--dy:-130px"></span><span class="rc-sp" style="--dx:-140px;--dy:0px"></span><span class="rc-sp" style="--dx:140px;--dy:10px"></span>
+  </div></div>
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <h3 id="modalTitle">تأكيد</h3>
+      <p id="modalText">—</p>
+      <div class="modal-actions"><button class="btn btn-ghost" id="modalCancel">إلغاء</button><button class="btn btn-danger" id="modalOk">تأكيد</button></div>
+    </div>
+  </div>
+
+  <div id="banScreen" class="ban hidden" role="alertdialog"><div class="ban-card"><div class="ban-ic">⛔</div><h2 id="banTitle"></h2><p id="banReason"></p></div></div>
+  <div id="toast" class="toast"></div>
+  <div id="evidenceDrawer" class="drawer hidden"><div class="drawer-head"><h3>📔 دفتر الأدلة</h3><button id="closeDrawer" class="icon-btn">✕</button></div><div id="drawerBody" class="drawer-body"></div></div>
+  <div id="confetti" class="confetti-layer"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/backend.js"></script>
+<script src="js/theme-fx.js"></script>
+<script src="js/game.js"></script>
+<script src="js/admin-panel.js"></script>
+<div style="display:none"><span id="roleEmoji"></span><span id="investigatorLevelBadge"></span><span id="investigatorTrackBadge"></span><span id="investigatorLevelNum"></span><i id="investigatorProgressBar"></i><span id="investigatorXpText"></span><span id="investigatorNext"></span></div></body>
+</html>
+
+
+
+
