@@ -86,3 +86,17 @@ body.has-pixel-bg .theme-bg::after{background:linear-gradient(rgba(0,0,0,.16),rg
 @media(max-width:560px){.investigator-track{grid-template-columns:1fr}.investigator-progress-head{gap:10px;padding:12px}.progress-level{min-width:65px}.progress-level b{font-size:2rem}.case-map-heading{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.investigator-bar i,.banner-hacker-skull .home-title{transition:none;animation:none!important}}
 .rc-icon img{width:100%;height:100%;max-width:112px;max-height:112px;object-fit:contain;border-radius:12px;image-rendering:pixelated;filter:drop-shadow(0 5px 12px #0008)}
+
+/* Restored legacy detective loading artwork with a live progress animation. */
+#loadingScreen{background:#07101d!important;isolation:isolate}
+#loadingScreen:before{content:"";position:absolute;inset:-24px;background:url('../assets/splash.jpg') center/cover no-repeat;filter:blur(16px) brightness(.42);z-index:0}
+#loadingScreen .load-bg{display:none!important}
+#loadingScreen .splash{position:relative!important;z-index:1;width:min(100vw,56.49dvh)!important;aspect-ratio:1156/2048!important;overflow:hidden;animation:spIn .8s ease-out both}
+#loadingScreen .splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:1}
+#loadingScreen .splash:before{display:none!important;content:none!important}
+#loadingScreen .splash .load-brand{display:none!important}
+#loadingScreen .splash .load-bar{position:absolute;z-index:3;left:14.5%;top:74.2%;width:71%;height:2.4%;max-width:none;margin:0;border:1px solid #ffffff66;border-radius:99px;background:#080b12b8;overflow:hidden;box-shadow:0 0 12px #e34b3c66}
+#loadingScreen .splash #loadFill{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#b92726 0%,#f04d38 48%,#72b65a 100%);box-shadow:0 0 12px #ef503b;animation:spRun .65s linear infinite;background-size:180% 100%;transition:width .2s linear}
+#loadingScreen .splash .load-status{position:absolute;z-index:4;left:14.5%;top:74.2%;width:71%;height:2.4%;margin:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(9px,2.3vw,17px);line-height:1;text-shadow:0 1px 4px #000,0 0 5px #000;text-align:center;white-space:nowrap;pointer-events:none}
+#loadingScreen .splash:after{z-index:5;inset:3% 8% 75%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#loadingScreen .splash,#loadingScreen .splash #loadFill,#loadingScreen .splash:after{animation:none!important}}

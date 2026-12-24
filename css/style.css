@@ -602,9 +602,12 @@ body.theme-steel .btn-primary{background:linear-gradient(135deg,#4a7bb8,#223a63)
 .shop-preview.steel{background-image:url('../assets/bg-steel.png');background-position:center 60%}
 .shop-preview.warzone{background-image:url('../assets/bg-warzone.png');background-position:center 68%}
 .mini-badge{filter:none!important}
-.shop-preview,.banner{position:relative;overflow:hidden}
-.shop-preview canvas.preview-fx,.banner canvas.preview-fx{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}
+
 
 .coin-i{width:1.3em;height:1.3em;vertical-align:-.25em;object-fit:contain}
 
 .evidence-card>b{align-self:center;background:rgba(255,193,7,.15);border:1px solid var(--gold);color:var(--gold);padding:2px 10px;border-radius:999px;font-size:.85em;white-space:nowrap}
+
+/* V14 loading title and investigator missions */
+.load-brand{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%);z-index:5;width:max-content;max-width:90%;color:#fff2c6;font-size:clamp(30px,6vw,58px);font-weight:1000;letter-spacing:1px;text-shadow:0 0 8px #ffb52e,0 0 22px #e64d24,3px 4px 0 #351b25;text-align:center;pointer-events:none}
+.investigator-missions{margin-top:26px;padding-top:18px;border-top:1px solid var(--line,rgba(255,255,255,.12))}.mission-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.mission{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;background:rgba(255,255,255,.035)}.mission>div{display:grid;gap:4px}.mission small{opacity:.72;font-size:12px}.mission button:disabled{opacity:.5;cursor:not-allowed}
