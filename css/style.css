@@ -602,7 +602,8 @@ body.theme-steel .btn-primary{background:linear-gradient(135deg,#4a7bb8,#223a63)
 .shop-preview.steel{background-image:url('../assets/bg-steel.png');background-position:center 60%}
 .shop-preview.warzone{background-image:url('../assets/bg-warzone.png');background-position:center 68%}
 .mini-badge{filter:none!important}
-
+.shop-preview,.banner{position:relative;overflow:hidden}
+.shop-preview canvas.preview-fx,.banner canvas.preview-fx{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}
 
 .coin-i{width:1.3em;height:1.3em;vertical-align:-.25em;object-fit:contain}
 
