@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="stylesheet" href="css/packs.css">
 <link rel="stylesheet" href="css/ui.css">
-<link rel="stylesheet" href="css/admin.css">.shop-preview{height:105px!important;min-height:105px!important;max-height:105px!important;flex:none!important}.shop-card{min-height:0!important}.shop-preview img{width:100%!important;height:100%!important;object-fit:cover!important}<style>#homeBanner{display:none!important}img{max-width:100%}.theme-art{display:none!important}.menu-hero{min-height:0!important;height:auto!important}</style>
+<link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -44,7 +44,7 @@
 <div id="loadingScreen" class="loading-screen">
   <canvas id="pixelScene" width="192" height="108" aria-hidden="true"></canvas>
   <div class="load-bg"></div>
-  <div class="splash"><img src="assets/splash.jpg" alt="مين المذنب"><div class="load-bar"><span id="loadFill"></span></div><p class="load-status" id="loadStatus">جاري فتح ملفات القضية...</p></div>
+  <div class="splash"><img src="assets/splash.jpg" alt="خلفية شاشة التحميل"><div class="load-brand">مين المذنب؟</div><div class="load-bar"><span id="loadFill"></span></div><p class="load-status" id="loadStatus">جاري فتح ملفات القضية...</p></div>
 </div>
 
 <div class="theme-bg" aria-hidden="true"></div>
@@ -166,7 +166,7 @@
         <div class="panel-head"><button class="back-btn" data-back="menu">✕</button><div><h2>تقدم المحقق</h2><p>خريطة القضية — اجمع الأدلة وافتح الهدايا مع كل مستوى</p></div><span class="count-badge" id="progressReadyBadge">0 هدايا جاهزة</span></div>
         <div class="investigator-progress-head"><div class="progress-level"><small>مستواك الحالي</small><b id="progressLevel">1</b></div><div class="progress-xp"><div class="progress-xp-line"><b id="progressXpText">0 / 83 XP</b><span id="progressNextText">المحطة التالية: المستوى 5</span></div><div class="investigator-bar"><i id="investigatorBar"></i></div><small id="progressRemain">متبقي 4 مستويات للمحطة التالية</small></div></div>
         <div class="case-map-heading"><div><b>خريطة الأدلة</b><small>كل محطة ملف قضية جديد</small></div><button class="btn btn-gold small" id="claimAllProgress">استلام الكل</button></div>
-        <div id="investigatorTrack" class="investigator-track"></div><div id="investigatorRewards"></div>
+        <div id="investigatorTrack" class="investigator-track"></div><div id="investigatorRewards"></div><section class="investigator-missions"><div class="case-map-heading"><div><b>مهمات المحقق</b><small>أنجز المهمات واجمع عملات إضافية</small></div></div><div id="investigatorMissions" class="mission-list"></div></section>
       </div>
     </section>
 
@@ -316,9 +316,9 @@
       <div class="admin-self-row"><b id="adminSelfName">—</b><span id="adminSelfId">—</span><button class="btn btn-small" id="adminSelfTarget">اختيار حسابي</button></div>
       <div class="admin-section"><h3>البحث عن لاعب</h3><div class="admin-search-row"><input id="adminSearchInput" class="onb-input" placeholder="اسم اللاعب أو ID" autocomplete="off"><button class="btn btn-gold" id="adminSearchBtn">بحث</button></div><p id="adminSearchMsg" class="admin-msg" role="status"></p><div id="adminPlayerCard" class="admin-player-card hidden"></div></div>
       <div id="adminActions" class="hidden">
-        <div class="admin-section"><h3>إضافة رصيد</h3><div class="admin-grid"><label>النوع<select id="adminCurrency"><option value="coins">عملات</option><option value="tokens">تانك كوين</option></select></label><label>الكمية<input id="adminAmount" type="number" min="1" max="100000000" value="100"></label></div><button class="btn btn-gold" id="adminGiveCurrency">إضافة الرصيد</button></div>
+        <div class="admin-section"><h3>إضافة رصيد</h3><div class="admin-grid"><label>النوع<select id="adminCurrency"><option value="coins">عملات</option></select></label><label>الكمية<input id="adminAmount" type="number" min="1" max="100000000" value="100"></label></div><button class="btn btn-gold" id="adminGiveCurrency">إضافة الرصيد</button></div>
         <div class="admin-section"><h3>فتح محتوى</h3><div class="admin-grid"><label>القسم<select id="adminItemKind"><option value="pack">باكدج</option><option value="theme">ثيم</option><option value="banner">بانر</option></select></label><label>العنصر<select id="adminItemId"></select></label></div><button class="btn btn-gold" id="adminUnlockItem">إضافة للحقيبة</button></div>
-        <div class="admin-section"><h3>المستوى</h3><p class="admin-muted">يرفع مستوى المحقق إلى 100. لا يضيف أو يعيد نظام Battle Pass.</p><button class="btn btn-gold" id="adminMaxLevel">ليفل ماكس</button></div>
+        <div class="admin-section"><h3>المستوى</h3><p class="admin-muted">يرفع مستوى المحقق إلى 100. </p><button class="btn btn-gold" id="adminMaxLevel">ليفل ماكس</button></div>
         <div class="admin-section"><h3>الحظر</h3><label>سبب الحظر<input id="adminBanReason" class="onb-input" maxlength="300" placeholder="اكتب سبب الحظر"></label><div class="admin-grid"><label>نوع الحظر<select id="adminBanType"><option value="temporary">مؤقت</option><option value="permanent">نهائي</option></select></label><label id="adminBanDurationWrap">المدة<select id="adminBanDuration"><option value="3600000">ساعة</option><option value="86400000">يوم</option><option value="259200000">3 أيام</option><option value="604800000">أسبوع</option><option value="2592000000">شهر (30 يوم)</option><option value="custom">عدد أيام مخصص</option></select></label></div><label id="adminBanCustomWrap" class="hidden">عدد الأيام<input id="adminBanCustomDays" type="number" min="0.01" max="3650" step="0.01" value="2"></label><button class="btn btn-danger" id="adminBanBtn">تأكيد الحظر</button></div>
       </div>
       <div class="admin-section"><div class="admin-section-head"><h3>قائمة المحظورين</h3><button class="btn btn-small" id="adminRefreshBans">تحديث</button></div><div id="adminBansList" class="admin-list">—</div></div>
@@ -350,12 +350,8 @@
     <div class="pm-row"><span data-i18n="prof_name"></span><b id="pmName"></b><i title="locked">🔒</i></div>
     <div class="pm-row"><span data-i18n="prof_id"></span><b id="pmId"></b><i title="locked">🔒</i></div>
     <button class="btn btn-small" id="pmCopy" data-i18n="onb_copy"></button>
-    <div class="menu-strip pm-stats">
-      <div><b id="statCases">0</b><span>قضية محلولة</span></div>
-      <div><b id="statWins">0</b><span>انتصار</span></div>
-      <div><b id="statRate">0%</b><span>نسبة النجاح</span></div>
-    </div>
     <button class="btn btn-ghost" id="pmClose" data-i18n="close"></button>
+    </div>
   </div></div>
   <div id="rewardCut" class="rc hidden" role="dialog"><div class="rc-rays"></div><div class="rc-card">
     <div class="rc-icon" id="rcIcon">🎁</div><h3 id="rcTitle"></h3><ul id="rcList"></ul>
