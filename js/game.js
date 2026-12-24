@@ -1833,7 +1833,7 @@ async function submitName(){
 $('#onbContinue').onclick=submitName;
 $('#onbNameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') submitName(); });
 $('#onbStart').onclick=()=>{ document.body.classList.remove('onboarding'); renderProfileChip(); showScreen('menu'); claimDaily(true); };
-
+(()=>{const d=document.createElement('div');d.innerHTML='<hr><input id="onbIdInput" inputmode="numeric" maxlength="8" placeholder="رقم الحساب (8 أرقام)"><button id="onbLogin" class="btn primary">دخول بحساب موجود</button>';$('#onbName').appendChild(d);$('#onbLogin').onclick=async()=>{const id=$('#onbIdInput').value.trim();if(!/^\d{8}$/.test(id)){$('#onbErr').textContent='اكتب رقم حساب صحيح 8 أرقام';return;}try{const{profile}=await Backend.loadAccount(id);if(!profile){$('#onbErr').textContent='الحساب ده مش موجود';return;}state.account={id:String(profile.id),name:profile.name};save();await pullCloud();document.body.classList.remove('onboarding');renderProfileChip();showScreen('menu');claimDaily(true);}catch(e){$('#onbErr').textContent='الحساب ده مش موجود';}};})();
 /* يجيب نسخة السحابة ويعتمدها لو أحدث من المحلية */
 async function pullCloud(){
   const {profile,data}=await Backend.loadAccount(state.account.id);
