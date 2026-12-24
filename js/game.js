@@ -6,8 +6,8 @@ const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const STORE_KEY = 'whos_guilty_harydev_v1';
 const defaultState = {
   coins: 250, lastDaily:'', botDay:'', botPaid:0, ownedThemes:['midnight'], ownedDecor:[], activeTheme:'midnight', activeDecor:'none',
-  mode:'classic', settings:{volume:80, sfx:true, introMusic:true, motion:false, dim:18}, tokens:0, ownedTank:[], loadout:{skin:'default',weapon:'standard'}, bpExtraGiven:[],
-  stats:{cases:0, wins:0, culpritWins:0}, archive:[], player:{level:1,xp:0}, bp:{level:1,xp:0}, bpClaimed:[], investigatorClaimed:[], usedCodes:[], adminGrantReceipts:[], mstats:{plays:0,hits:0,wins:0,score50:0}, missionsDone:[], lang:'ar', account:null, ownedBanners:[], activeBanner:null, savedAt:0, limited:{themes:[],banners:[]}
+  mode:'classic', settings:{volume:80, sfx:true, introMusic:true, motion:false, dim:18},
+  stats:{cases:0, wins:0, culpritWins:0}, archive:[], player:{level:1,xp:0}, investigatorClaimed:[], usedCodes:[], adminGrantReceipts:[], mstats:{plays:0,hits:0,wins:0,score50:0}, missionsDone:[], lang:'ar', account:null, ownedBanners:[], activeBanner:null, savedAt:0, limited:{themes:[],banners:[]}
 };
 let banned=null;
 let state = loadState();
@@ -33,6 +33,7 @@ function loadState(){
     const raw = localStorage.getItem(STORE_KEY);
     if(!raw) return structuredClone(defaultState);
     const p = JSON.parse(raw);
+    delete p.tokens; delete p.ownedTank; delete p.loadout; delete p.bpExtraGiven; delete p.bp; delete p.bpClaimed; delete p.investigatorClaimed;
     const REMOVED=['classic','winter','forest','comics'];
     const owned=(Array.isArray(p.ownedThemes)?p.ownedThemes:[]).filter(t=>!REMOVED.includes(t));
     if(!owned.includes('midnight')) owned.unshift('midnight');
@@ -41,18 +42,13 @@ function loadState(){
     return { ...structuredClone(defaultState), ...p,
       settings:{...defaultState.settings, ...(p.settings||{})},
       stats:{...defaultState.stats, ...(p.stats||{})},
-      player:{...defaultState.player, ...(p.player||{})}, bp:{...defaultState.bp, ...(p.bp||{})},
-      bpClaimed:Array.isArray(p.bpClaimed)?p.bpClaimed:[],
-      investigatorClaimed:Array.isArray(p.investigatorClaimed)?p.investigatorClaimed:[...(Array.isArray(p.bpClaimed)?p.bpClaimed.map(x=>x===5?5:x*2-10):[]),...(Array.isArray(p.bpExtraGiven)?p.bpExtraGiven.map(x=>x*2-5):[])],
+      player:{...defaultState.player, ...(p.player||{})},
+      investigatorClaimed:Array.isArray(p.investigatorRewardsV14Claimed)?p.investigatorRewardsV14Claimed:[],
       mstats:{...defaultState.mstats, ...(p.mstats||{})}, missionsDone:Array.isArray(p.missionsDone)?p.missionsDone:[],
       usedCodes:Array.isArray(p.usedCodes)?p.usedCodes:[], adminGrantReceipts:Array.isArray(p.adminGrantReceipts)?p.adminGrantReceipts:[],
       ownedThemes: p.ownedThemes,
       ownedDecor: Array.isArray(p.ownedDecor)?p.ownedDecor:[],
       archive: Array.isArray(p.archive)?p.archive:[],
-      tokens: Number.isFinite(p.tokens)?p.tokens:0,
-      ownedTank: Array.isArray(p.ownedTank)?p.ownedTank:[],
-      loadout:{...defaultState.loadout, ...(p.loadout||{})},
-      bpExtraGiven: Array.isArray(p.bpExtraGiven)?p.bpExtraGiven:[],
       lang: p.lang==='en'?'en':'ar',
       account: (p.account&&/^\d{8}$/.test(p.account.id||'')&&p.account.name)?{id:String(p.account.id),name:String(p.account.name)}:null,
       ownedBanners: Array.isArray(p.ownedBanners)?p.ownedBanners:[], activeBanner: p.activeBanner||null,
@@ -61,12 +57,10 @@ function loadState(){
     };
   }catch(e){ return structuredClone(defaultState); }
 }
-function save(){ state.savedAt=Date.now(); localStorage.setItem(STORE_KEY, JSON.stringify(state)); updateCoins(); cloudSaveSoon(); }
+function save(){ state.investigatorRewardsV14Claimed=[...(state.investigatorClaimed||[])]; state.savedAt=Date.now(); localStorage.setItem(STORE_KEY, JSON.stringify(state)); updateCoins(); cloudSaveSoon(); }
 function updateCoins(){
   $('#coinCount').textContent = state.coins; renderProfileChip();
   $$('.shopCoins').forEach(el=>el.textContent=state.coins);
-  const tc=$('#tokenCount'); if(tc) tc.textContent=state.tokens;
-  $$('.shopTokens').forEach(el=>el.textContent=state.tokens);
 }
 function applyDim(){ document.documentElement.style.setProperty('--dim',(Math.min(50,Math.max(0,state.settings.dim))/100).toFixed(2)); }
 function toast(msg){
@@ -78,7 +72,6 @@ function showScreen(id){
   if(!state.account && id!=='onboard') id='onboard';
   $$('.screen').forEach(s=>s.classList.remove('active'));
   const el=$('#screen-'+id); if(el) el.classList.add('active');
-  document.body.classList.toggle('in-tank',id==='tank');
   window.scrollTo({top:0,behavior:'smooth'});
   if(id==='menu') renderMenu();
 }
@@ -302,7 +295,8 @@ window.addEventListener('load',()=>{
   const BANNERS_PRE=['snow','sea','sakura_b','city','forest','nebula','dragon','vip_b','bolt_b','hacker','redhack_b'].map(x=>'bn-'+x+'.jpg');
   ['logo.png','splash.jpg','coin.svg','icon-192.png',...BANNERS_PRE].forEach(f=>{const i=new Image();i.onload=i.onerror=()=>done++;i.src='assets/'+f;});
   const timer=setInterval(()=>{
-    p=Math.min(p+2,4+done/(4+BANNERS_PRE.length)*96,100);
+    const target=Math.min(100,Math.max(8,4+done/(4+BANNERS_PRE.length)*96));
+    p=Math.min(100,Math.max(p+0.6,Math.min(target,p+3)));
     fill.style.width=p+'%';
     status.textContent=msgs[Math.min(3,Math.floor(p/28))]+' '+Math.round(p)+'%';
     if(p>=100){
@@ -314,7 +308,7 @@ window.addEventListener('load',()=>{
       },400);
     }
   },40);
-  setTimeout(()=>done=99,8000);
+  setTimeout(()=>{done=4+BANNERS_PRE.length;},5000);
 });
 
 /* ---------- THEME ---------- */
@@ -333,10 +327,6 @@ function applyTheme(){
   window.ThemeFX ? window.ThemeFX.change(theme,!state.settings.motion,paint) : paint();
 }
 function renderMenu(){
-  $('#statCases').textContent=state.stats.cases;
-  $('#statWins').textContent=state.stats.wins;
-  const total=state.stats.cases;
-  $('#statRate').textContent=total?Math.round(state.stats.wins/total*100)+'%':'0%';
   updateCoins();
 }
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{ showScreen(b.dataset.back); });
@@ -1077,9 +1067,9 @@ const themes=[
   {id:'sword',name:'سيف البطولة',price:null,desc:'سيف أسطوري مغروس في صخرة. هدية محطة التقدم الأخيرة.',cls:'sword',img:true,locked:true},
   {id:'lightning',name:'البرق الأزرق',price:null,desc:'عاصفة برق وكريستالات زرقاء.',cls:'lightning',img:true,hidden:true},
   {id:'redhack',name:'الهكر الأحمر',price:null,desc:'ثيم خاص بكود.',cls:'redhack',img:true,hidden:true},
-  {id:'desert',name:'عاصفة الصحراء',price:null,tokens:14,coins:1600,bpShop:true,desc:'كثبان ذهبية وغروب حار ودبابات تعبر الصحراء.',cls:'desert',img:true},
-  {id:'steel',name:'قلعة الفولاذ',price:null,tokens:30,bpShop:true,tokenOnly:true,desc:'قلعة مدرّعة وأبراج مراقبة وأضواء كاشفة. حصري بالتانك توكن.',cls:'steel',img:true},
-  {id:'warzone',name:'ساحة الحرب',price:null,tokens:40,bpShop:true,tokenOnly:true,desc:'مدينة محترقة وسماء حمراء وانفجارات. حصري بالتانك توكن.',cls:'warzone',img:true},
+  {id:'desert',name:'عاصفة الصحراء',price:1400,desc:'كثبان ذهبية وغروب صحراوي.',cls:'desert',img:true},
+  {id:'steel',name:'قلعة الفولاذ',price:1750,desc:'قلعة فولاذية وأبراج مراقبة وأضواء كاشفة.',cls:'steel',img:true},
+  {id:'warzone',name:'ساحة الحرب',price:2100,desc:'مدينة درامية وأضواء حمراء ودخان سينمائي.',cls:'warzone',img:true},
   {id:'harydev',name:'HARY-DEV',price:null,desc:'ثيم المطوّر الخاص. يُفتح بكود سري من صفحة الأكواد.',cls:'harydev',img:true,hidden:true}
 ];
 function themeVisible(t){ return (!t.hidden && !t.bpShop && !t.packOnly) || state.ownedThemes.includes(t.id); }
@@ -1158,7 +1148,6 @@ function buyPack(id){
   save(); updateCoins(); sfx.buy(); toast('تمت الإضافة للحقيبة'); renderShop('packs');
 }
 function renderShop(tab='themes'){
-  if(tab==='tank'){renderTankStore();return;}
   if(tab==='packs'){ $('#shopGrid').innerHTML=PACKS.map(packCard).join(''); $$('[data-pack]').forEach(b=>b.onclick=()=>buyPack(b.dataset.pack)); return; }
   if(tab==='banners'){ $('#shopGrid').innerHTML=BANNERS.filter(b=>!b.pack&&!b.codeOnly&&!b.legacy||state.ownedBanners.includes(b.id)).map(bannerCard).join(''); bindShopButtons(); return; }
   const items=tab==='themes'?themes.filter(t=>!t.hidden&&!t.packOnly):decor;
@@ -1186,7 +1175,6 @@ function buyItem(key){
   if(type==='banner') return buyBanner(id);
   const src=(type==='theme'?themes:decor);
   if(src.find(x=>x.id===id).packOnly){sfx.error();return toast('هذا الطقم يُشترى من الباكدجات');}
-  if(src.find(x=>x.id===id).bpShop){ sfx.error(); return toast('هذا الثيم يُشترى من متجر الدبابات'); }
   if(src.find(x=>x.id===id).locked){ sfx.error(); return toast('يفتح من هدايا تقدم المحقق'); }
   const item=(type==='theme'?themes:decor).find(x=>x.id===id);
   const owned=type==='theme'?state.ownedThemes:state.ownedDecor;
@@ -1221,7 +1209,7 @@ function renderThemes(){
 /* ---------- CODES ---------- */
 function codeHash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
 const CODES={
-  '834trkx529':{id:'sab',icon:'🎁',coins:250,tokens:3},
+  '834trkx529':{id:'sab',icon:'🎁',coins:250},
   '1fm01m03359':{id:'pack_harydev',icon:'🎨',theme:'harydev',banner:'hacker'},
   '3m0k9o8x1e':{id:'pack_redhack',icon:'💀',theme:'redhack',banner:'redhack_b'}
 };
@@ -1232,7 +1220,6 @@ function showCodeMsg(m){ const el=$('#codeMsg'); if(el) el.textContent=m||''; if
 function grantCode(entry){
   const lines=[];
   if(entry.coins){ state.coins+=entry.coins; lines.push('+'+entry.coins+' 🪙 '+t('rw_coins')); }
-  if(entry.tokens){ state.tokens+=entry.tokens; lines.push('+'+entry.tokens+' ⭐ '+t('rw_tokens')); }
   if(entry.theme){ if(!state.ownedThemes.includes(entry.theme)) state.ownedThemes.push(entry.theme); lines.push('🎨 '+THEME_NAMES_RW[entry.theme][state.lang]); }
   if(entry.banner){ if(!state.ownedBanners.includes(entry.banner)) state.ownedBanners.push(entry.banner); lines.push('🏴 '+BANNER_NAMES[entry.banner][state.lang]); }
   return lines;
@@ -1285,38 +1272,38 @@ $('#testSoundBtn').onclick=()=>{
   setTimeout(()=>chord([784,988,1175],.32,.13),260);
   toast('تم تشغيل نغمة الاختبار');
 };
-/* ---------- INVESTIGATOR PROGRESS + TANK STORE ---------- */
+/* ---------- INVESTIGATOR PROGRESS ---------- */
 function playerReq(lv){ return Math.round(80+(lv-1)*12+Math.pow(lv,1.3)*3); }
 const INVESTIGATOR_REWARDS=[
- {level:5,type:'coins',coins:150,label:'150 عملة'},
- {level:10,type:'coins',coins:200,label:'200 عملة'},
- {level:15,type:'tokens',tokens:1,label:'تانك توكن ×1'},
- {level:20,type:'coins',coins:250,label:'250 عملة'},
- {level:25,type:'item',item:'skin:camo',label:'سكن دبابة: كامو'},
- {level:30,type:'coins',coins:300,label:'300 عملة'},
- {level:35,type:'tokens',tokens:2,label:'تانك توكن ×2'},
- {level:40,type:'coins',coins:350,label:'350 عملة'},
- {level:45,type:'item',item:'weapon:heavy',label:'سلاح: ثقيل'},
- {level:50,type:'coins',coins:400,label:'400 عملة'},
- {level:55,type:'tokens',tokens:3,label:'تانك توكن ×3'},
- {level:60,type:'coins',coins:450,label:'450 عملة'},
- {level:65,type:'item',item:'skin:desert',label:'سكن دبابة: صحراوي'},
- {level:70,type:'coins',coins:500,label:'500 عملة'},
- {level:75,type:'tokens',tokens:3,label:'تانك توكن ×3'},
- {level:80,type:'coins',coins:550,label:'550 عملة'},
- {level:85,type:'item',item:'weapon:plasma',label:'سلاح: بلازما'},
- {level:90,type:'sword',coins:1000,label:'ثيم سيف البطولة + 1000 عملة'},
- {level:95,type:'tokens',tokens:6,label:'تانك توكن ×6'}
+ {level:5,type:'coins',coins:180,label:'180 عملة'},
+ {level:10,type:'coins',coins:220,label:'220 عملة'},
+ {level:15,type:'decor',item:'badge-star',label:'شارة النجمة'},
+ {level:20,type:'coins',coins:280,label:'280 عملة'},
+ {level:25,type:'coins',coins:320,label:'320 عملة'},
+ {level:30,type:'decor',item:'frame-gold',label:'الإطار الذهبي'},
+ {level:35,type:'coins',coins:380,label:'380 عملة'},
+ {level:40,type:'coins',coins:420,label:'420 عملة'},
+ {level:45,type:'decor',item:'desk-lamp',label:'مصباح المكتب'},
+ {level:50,type:'coins',coins:500,label:'500 عملة'},
+ {level:55,type:'coins',coins:550,label:'550 عملة'},
+ {level:60,type:'decor',item:'magnifier-pro',label:'العدسة الذهبية'},
+ {level:65,type:'coins',coins:620,label:'620 عملة'},
+ {level:70,type:'coins',coins:680,label:'680 عملة'},
+ {level:75,type:'coins',coins:750,label:'750 عملة'},
+ {level:80,type:'coins',coins:820,label:'820 عملة'},
+ {level:85,type:'coins',coins:900,label:'900 عملة'},
+ {level:90,type:'theme',item:'sword',label:'ثيم سيف البطولة'},
+ {level:95,type:'coins',coins:1100,label:'1100 عملة'},
+ {level:100,type:'coins',coins:1500,label:'1500 عملة'}
 ];
 function grantInvestigatorReward(lv){
  const reward=INVESTIGATOR_REWARDS.find(x=>x.level===lv);
  if(!reward||state.player.level<lv||state.investigatorClaimed.includes(lv))return false;
  if(reward.coins)state.coins+=reward.coins;
- if(reward.tokens)state.tokens+=reward.tokens;
- if(reward.type==='sword'&&!state.ownedThemes.includes('sword'))state.ownedThemes.push('sword');
- if(reward.item&&!state.ownedTank.includes(reward.item))state.ownedTank.push(reward.item);
+ if(reward.type==='theme'&&reward.item&&!state.ownedThemes.includes(reward.item))state.ownedThemes.push(reward.item);
+ if(reward.type==='decor'&&reward.item&&!state.ownedDecor.includes(reward.item))state.ownedDecor.push(reward.item);
  state.investigatorClaimed.push(lv);save();sfx.buy();
- toast(reward.type==='sword'?'🏆 استلمت ثيم سيف البطولة الأسطوري!':'🎁 تم استلام الهدية');
+ toast(reward.type==='theme'?'🏆 استلمت ثيمًا أسطوريًا!':'🎁 تم استلام الهدية');
  renderInvestigatorProgress();updateInvestigatorBadge();return true;
 }
 function addBattleProgress(playerXp){
@@ -1331,7 +1318,8 @@ function addBattleProgress(playerXp){
  save();renderMenu();updateInvestigatorBadge();
  if(state.player.level>oldLevel){
   toast(`🎉 ارتقيت للمستوى ${state.player.level}! حصلت على ${50*(state.player.level-oldLevel)} عملة`);
-  if($('#screen-investigator-progress').classList.contains('active'))renderInvestigatorProgress();
+  renderInvestigatorMissions();
+  if($('#screen-progress').classList.contains('active'))renderInvestigatorProgress();
  }
 }
 function normalizePlayerProgress(){
@@ -1361,339 +1349,28 @@ function renderInvestigatorProgress(){
  $('#investigatorRewards').innerHTML=INVESTIGATOR_REWARDS.map(r=>{
   const claimed=state.investigatorClaimed.includes(r.level),unlocked=lv>=r.level;
   const status=claimed?'اتستلمت':unlocked?'جاهزة':`مقفولة — تفتح عند مستوى ${r.level}`;
-  return `<div class="bp-tier ${unlocked?'unlocked':''} ${claimed?'claimed':''} ${r.type==='sword'?'final':''}"><div class="bp-cell"><span class="bp-coin">${r.type==='sword'?'⚔️':'🎁'}</span><b class="bp-amt">${r.label}</b><small>هدية تقدم المحقق</small><small class="investigator-reward-state">${status}</small>${unlocked&&!claimed?`<button class="btn btn-gold small" data-investigator-claim="${r.level}">استلام</button>`:''}<i class="bp-state">${claimed?'✓':unlocked?'🎁':'🔒'}</i></div><div class="bp-node"><b>${r.level}</b></div></div>`;
+  return `<div class="bp-tier ${unlocked?'unlocked':''} ${claimed?'claimed':''} ${r.type==='theme'?'final':''}"><div class="bp-cell"><span class="bp-coin">${r.type==='theme'?'🏆':r.type==='decor'?'✨':'🪙'}</span><b class="bp-amt">${r.label}</b><small>هدية تقدم المحقق</small><small class="investigator-reward-state">${status}</small>${unlocked&&!claimed?`<button class="btn btn-gold small" data-investigator-claim="${r.level}">استلام</button>`:''}<i class="bp-state">${claimed?'✓':unlocked?'🎁':'🔒'}</i></div><div class="bp-node"><b>${r.level}</b></div></div>`;
  }).join('');
  $('#investigatorTrackBadge').textContent=`${state.investigatorClaimed.length} / ${INVESTIGATOR_REWARDS.length} هدية`;
- updateInvestigatorBadge();
+ updateInvestigatorBadge();renderInvestigatorMissions();
 }
 $('#investigatorRewards').addEventListener('click',e=>{const b=e.target.closest('[data-investigator-claim]');if(b)grantInvestigatorReward(Number(b.dataset.investigatorClaim));});
+$('#claimAllProgress').onclick=()=>{const ready=INVESTIGATOR_REWARDS.filter(r=>state.player.level>=r.level&&!state.investigatorClaimed.includes(r.level));if(!ready.length){sfx.error();return toast('مفيش هدايا جاهزة للاستلام دلوقتي');}let count=0;ready.forEach(r=>{if(grantInvestigatorReward(r.level))count++;});toast(`تم استلام ${count} هدية بنجاح`);renderInvestigatorProgress();};
 $('#btnInvestigatorProgress').onclick=()=>{renderInvestigatorProgress();showScreen('progress');};
 
-/* ---------- TANK STORE (تانك توكن) ---------- */
-function bpPriceHtml(it){
-  const a=[]; if(it.tokens) a.push(`<span>${it.tokens} توكن</span>`); if(it.coins) a.push(`<i>${it.coins} عملة</i>`);
-  return a.join(it.tokens&&it.coins?'<em style="opacity:.6;font-style:normal">أو</em>':'');
+const INVESTIGATOR_MISSIONS=[
+ {id:'cases5',title:'افتح 5 ملفات قضايا',desc:'شارك في خمس قضايا',target:5,read:()=>Number(state.stats.cases)||0,reward:250},
+ {id:'wins3',title:'محقق ناجح',desc:'حقق الفوز في ثلاث قضايا',target:3,read:()=>Number(state.stats.wins)||0,reward:350},
+ {id:'culprit2',title:'العقل المدبر',desc:'اكسب مرتين بدور المذنب',target:2,read:()=>Number(state.stats.culpritWins)||0,reward:300},
+ {id:'level10',title:'خطوات ثابتة',desc:'وصل إلى مستوى المحقق 10',target:10,read:()=>Number(state.player.level)||1,reward:400},
+ {id:'cases20',title:'أرشيف المحقق',desc:'أكمل 20 قضية',target:20,read:()=>Number(state.stats.cases)||0,reward:700}
+];
+function renderInvestigatorMissions(){
+ const host=$('#investigatorMissions');if(!host)return;
+ host.innerHTML=INVESTIGATOR_MISSIONS.map(m=>{const value=Math.min(m.target,m.read()),done=value>=m.target,claimed=(state.missionsDone||[]).includes(m.id);return `<article class="mission"><div><b>${m.title}</b><small>${m.desc}</small><small>${value} / ${m.target} · المكافأة ${m.reward} عملة</small></div><button class="btn btn-gold small" data-mission-claim="${m.id}" ${!done||claimed?'disabled':''}>${claimed?'تم الاستلام':done?'استلام':'غير مكتملة'}</button></article>`}).join('');
 }
-function bpBuyButtons(kind,it){
-  const b=[];
-  if(it.tokens) b.push(`<button class="btn btn-token small" data-bpbuy="${kind}:${it.id}:tokens">بالتوكن</button>`);
-  if(it.coins) b.push(`<button class="btn btn-gold small" data-bpbuy="${kind}:${it.id}:coins">بالعملات</button>`);
-  return `<div style="display:flex;gap:6px;flex-wrap:wrap">${b.join('')}</div>`;
-}
-function renderTankStore(){
-  const el=$('#shopGrid'); if(!el) return;
-  const themeCards=themes.filter(t=>t.bpShop).map(t=>{
-    const owned=state.ownedThemes.includes(t.id), active=state.activeTheme===t.id;
-    const act=owned?(active?'<button class="btn btn-small" disabled>مفعّل حاليًا</button>':`<button class="btn btn-gold small" data-bpequip="theme:${t.id}">تفعيل</button>`):bpBuyButtons('theme',t);
-    return `<div class="bp-item ${active?'equipped':''}">${owned&&state.limited.themes.includes(t.id)?'<span class="bp-badge limited">Limited</span>':(t.tokenOnly?'<span class="bp-badge">توكن فقط</span>':'')}<div class="shop-preview ${t.cls}"></div><div class="shop-body"><h4>${t.name}</h4><p>${t.desc}</p>${owned?'<div class="bp-price">مملوك ✓</div>':`<div class="bp-price">${bpPriceHtml(t)}</div>`}${act}</div></div>`;
-  }).join('');
-  const itemCards=(kind,list,eq)=>list.map(it=>{
-    const owned=ownsTank(kind,it), on=eq===it.id;
-    const act=owned?(on?'<button class="btn btn-small" disabled>مجهّز ✓</button>':`<button class="btn btn-gold small" data-bpequip="${kind}:${it.id}">تجهيز</button>`):bpBuyButtons(kind,it);
-    return `<div class="bp-item ${on?'equipped':''}"><canvas width="168" height="96" data-${kind}="${it.id}"></canvas><div class="shop-body"><h4>${it.name}</h4><p>${it.desc}</p>${owned?`<div class="bp-price">${it.tokens||it.coins?'مملوك ✓':'مجاني'}</div>`:`<div class="bp-price">${bpPriceHtml(it)}</div>`}${act}</div></div>`;
-  }).join('');
-  el.innerHTML=`<div class="bp-shop-sec"><b>الثيمات</b><span>اثنان حصريان بالتانك توكن</span></div><div class="bp-shop-grid">${themeCards}</div>
-  <div class="bp-shop-sec"><b>سكنات الدبابات</b><span>تظهر في معركة الدبابات</span></div><div class="bp-shop-grid">${itemCards('skin',TANK_SKINS,state.loadout.skin)}</div>
-  <div class="bp-shop-sec"><b>الأسلحة</b><span>قذائف بمدى إصابة ومسار مختلف</span></div><div class="bp-shop-grid">${itemCards('weapon',TANK_WEAPONS,state.loadout.weapon)}</div>`;
-  $$('#shopGrid canvas[data-skin]').forEach(cv=>{
-    const c=cv.getContext('2d'), sk=skinById(cv.dataset.skin);
-    c.save(); c.scale(1.5,1.5); c.fillStyle='rgba(255,255,255,.07)'; c.fillRect(0,56,112,10);
-    tankDrawTank(c,56,52,sk.color,-.5,false,sk.dark,sk.deco); c.restore();
-  });
-  $$('#shopGrid canvas[data-weapon]').forEach(cv=>{
-    const c=cv.getContext('2d'); c.save(); c.scale(2.2,2.2);
-    const tr=[]; for(let i=0;i<10;i++) tr.push({x:8+i*3,y:21+Math.sin(i)*.8});
-    tankDrawMissile(c,{x:52,y:21,vx:1,vy:.05,trail:tr,w:cv.dataset.weapon}); c.restore();
-  });
-}
-function bpBuy(kind,id,cur){
-  const it=kind==='theme'?themes.find(x=>x.id===id):(kind==='skin'?skinById(id):weaponById(id));
-  if(!it||!it.bpShop&&kind==='theme') return;
-  const owned=kind==='theme'?state.ownedThemes.includes(id):state.ownedTank.includes(kind+':'+id);
-  if(owned){ sfx.error(); return toast('تمتلك هذا العنصر بالفعل'); }
-  const price=cur==='tokens'?it.tokens:it.coins;
-  if(!price){ sfx.error(); return toast('هذا العنصر لا يُشترى بهذه العملة'); }
-  if(cur==='tokens'&&state.tokens<price){ sfx.error(); return toast(`ينقصك ${price-state.tokens} تانك توكن — اربحها بالفوز في معركة الدبابات`); }
-  if(cur==='coins'&&state.coins<price){ sfx.error(); return toast('رصيد العملات غير كافٍ'); }
-  if(cur==='tokens') state.tokens-=price; else state.coins-=price;
-  if(kind==='theme'){ state.ownedThemes.push(id);  }
-  else { state.ownedTank.push(kind+':'+id);  }
-  save(); applyTheme(); sfx.buy(); toast('تمت الإضافة للحقيبة');
-  renderTankStore(); renderThemes();
-}
-function bpEquip(kind,id){
-  if(kind==='theme'){ if(!state.ownedThemes.includes(id)) return; state.activeTheme=id; }
-  else state.loadout[kind]=id;
-  save(); applyTheme(); sfx.buy(); toast('تم التفعيل'); renderTankStore(); renderThemes();
-}
-$('#shopGrid').onclick=e=>{
-  const b=e.target.closest('[data-bpbuy]'); if(b){ const [k,i,c]=b.dataset.bpbuy.split(':'); return bpBuy(k,i,c); }
-  const q=e.target.closest('[data-bpequip]'); if(q){ const [k,i]=q.dataset.bpequip.split(':'); bpEquip(k,i); }
-};
+$('#investigatorMissions')?.addEventListener('click',e=>{const b=e.target.closest('[data-mission-claim]');if(!b)return;const m=INVESTIGATOR_MISSIONS.find(x=>x.id===b.dataset.missionClaim);if(!m||m.read()<m.target||(state.missionsDone||[]).includes(m.id))return;state.missionsDone.push(m.id);state.coins+=m.reward;save();sfx.buy();toast(`استلمت ${m.reward} عملة`);renderInvestigatorMissions();});
 
-/* ---------- TANK BATTLE ---------- */
-const TANK_SKINS=[
-  {id:'default',name:'البرتقالي الكلاسيكي',short:'الكلاسيكي',color:'#f07a2a',dark:'#b8501a',tag:'#f07a2a',desc:'الزي الأساسي للدبابة.'},
-  {id:'camo',name:'كاموفلاج الغابة',short:'كاموفلاج',color:'#5d7a3a',dark:'#3a4f22',tag:'#5d7a3a',deco:'camo',tokens:8,desc:'تمويه عسكري أخضر بنقوش.'},
-  {id:'desert',name:'عاصفة الرمال',short:'عاصفة الرمال',color:'#d7b46a',dark:'#a07f33',tag:'#a07f33',deco:'sand',tokens:10,desc:'لون الصحراء مع خطوط مدرّعة.'},
-  {id:'arctic',name:'القطب الشمالي',short:'القطب',color:'#dfe9f2',dark:'#8fa5ba',tag:'#6f8aa6',deco:'snow',tokens:14,desc:'هيكل أبيض جليدي.'},
-  {id:'shadow',name:'الظل الأسود',short:'الظل',color:'#3a3f52',dark:'#16181f',tag:'#3a3f52',deco:'shadow',coins:1500,desc:'دبابة سوداء بعينٍ حمراء.'},
-  {id:'neon',name:'نيون سايبر',short:'نيون',color:'#2bf0ff',dark:'#b01fd1',tag:'#b01fd1',deco:'neon',tokens:22,desc:'إضاءة نيون سايبر لامعة.'},
-  {id:'gold',name:'الملكي الذهبي',short:'ذهبي ملكي',color:'#f5c451',dark:'#b37b12',tag:'#b37b12',deco:'gold',tokens:30,desc:'دبابة من الذهب الخالص.'}
-];
-const TANK_WEAPONS=[
-  {id:'standard',name:'القذيفة القياسية',short:'قياسية',radius:32,rgb:[255,150,60],body:'#3d8bff',nose:'#ff5b6a',flame:'#ffb02e',desc:'القذيفة الأساسية.'},
-  {id:'heavy',name:'القذيفة الثقيلة',short:'ثقيلة',radius:37,rgb:[200,200,215],body:'#7d8599',nose:'#d6dbe8',flame:'#ffd27a',tokens:12,desc:'مدى إصابة أوسع بنسبة 15%.'},
-  {id:'plasma',name:'مدفع البلازما',short:'بلازما',radius:36,rgb:[40,220,255],body:'#8a3dff',nose:'#2bf0ff',flame:'#6df5ff',tokens:20,desc:'مسار نيون ومدى إصابة أوسع 12%.'},
-  {id:'inferno',name:'صاروخ الجحيم',short:'الجحيم',radius:38,rgb:[255,80,30],body:'#c4301b',nose:'#ffe27a',flame:'#ff5b2e',tokens:30,desc:'ألسنة نار ومدى إصابة أوسع 20%.'},
-  {id:'goldshell',name:'القذيفة الذهبية',short:'ذهبية',radius:35,rgb:[255,210,90],body:'#e8b13a',nose:'#fff1b0',flame:'#ffe27a',coins:1800,desc:'قذيفة ذهبية ومدى أوسع 10%.'}
-];
-function skinById(id){ return TANK_SKINS.find(x=>x.id===id)||TANK_SKINS[0]; }
-function weaponById(id){ return TANK_WEAPONS.find(x=>x.id===id)||TANK_WEAPONS[0]; }
-function ownsTank(kind,it){ return (!it.tokens&&!it.coins) || state.ownedTank.includes(kind+':'+it.id); }
-const tank={
-  running:false, playerScore:0, botScore:0, time:60, turn:'player', projectile:null,
-  raf:0, last:0, interval:null, explosion:null, botThinking:false, playerX:105, movesLeft:3, bg:null
-};
-function tankGround(x){ return 374 + Math.sin(x*0.011)*20 + Math.sin(x*0.037)*6; }
-function tankPositions(){ const px=tank.playerX||105; return {player:{x:px,y:tankGround(px)-13},enemy:{x:700,y:tankGround(700)-13}}; }
-function tankRR(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-function tankDrawTank(ctx,x,y,color,angle,flip,dark,deco){
-  const EDGE='#1c0f2b';
-  ctx.save(); ctx.translate(x,y); ctx.scale(flip?-1:1,1);
-  ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle=EDGE;
-  /* المدفع */
-  ctx.save(); ctx.translate(2,-14); ctx.rotate(angle);
-  tankRR(ctx,0,-4.5,36,9,3); ctx.fillStyle='#5b6478'; ctx.fill(); ctx.stroke();
-  tankRR(ctx,30,-6.5,8,13,3); ctx.fillStyle='#ffc64a'; ctx.fill(); ctx.stroke();
-  ctx.restore();
-  /* الجنزير */
-  tankRR(ctx,-27,2,54,15,7.5); ctx.fillStyle='#39334d'; ctx.fill(); ctx.stroke();
-  for(let i=-18;i<=18;i+=12){ ctx.beginPath(); ctx.arc(i,9.5,4.2,0,7); ctx.fillStyle='#aab2c8'; ctx.fill(); ctx.lineWidth=2; ctx.stroke(); ctx.beginPath(); ctx.arc(i,9.5,1.4,0,7); ctx.fillStyle=EDGE; ctx.fill(); ctx.lineWidth=3; }
-  /* الهيكل */
-  ctx.beginPath(); ctx.moveTo(-24,3); ctx.lineTo(-19,-9); ctx.quadraticCurveTo(-18,-11,-15,-11); ctx.lineTo(15,-11); ctx.quadraticCurveTo(18,-11,19,-9); ctx.lineTo(24,3); ctx.closePath();
-  ctx.fillStyle=color; ctx.fill(); ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.28)'; ctx.fillRect(-14,-9,26,3);
-  ctx.fillStyle=dark; ctx.fillRect(-20,-1,40,3);
-  if(deco==='camo'){ ctx.fillStyle='rgba(28,44,16,.6)'; ctx.fillRect(-16,-8,9,5); ctx.fillRect(1,-9,11,4); ctx.fillRect(-6,-4,8,3); ctx.fillRect(12,-5,6,4); }
-  else if(deco==='sand'){ ctx.fillStyle='rgba(120,84,30,.55)'; ctx.fillRect(-18,-6,36,2); ctx.fillRect(-14,-3,28,1.5); }
-  else if(deco==='snow'){ ctx.fillStyle='rgba(255,255,255,.9)'; ctx.fillRect(-16,-10,8,3); ctx.fillRect(4,-10,10,3); ctx.fillStyle='rgba(120,150,180,.5)'; ctx.fillRect(-18,-5,36,2); }
-  else if(deco==='shadow'){ ctx.fillStyle='#ff3b3b'; ctx.fillRect(-12,-7,24,2); ctx.fillStyle='rgba(255,255,255,.12)'; ctx.fillRect(-14,-9,26,3); }
-  else if(deco==='neon'){ ctx.save(); ctx.shadowColor='#2bf0ff'; ctx.shadowBlur=10; ctx.fillStyle='#fff'; ctx.fillRect(-16,-8,32,2); ctx.fillStyle='#ff2bd6'; ctx.fillRect(-16,-4,32,2); ctx.restore(); }
-  else if(deco==='gold'){ ctx.fillStyle='#fff6cf'; ctx.fillRect(-14,-9,6,2); ctx.fillRect(2,-7,10,2); ctx.fillRect(-3,-4,3,3); ctx.fillStyle='#fff'; ctx.fillRect(15,-9,2,2); }
-  /* البرج */
-  ctx.beginPath(); ctx.arc(0,-12,11,Math.PI,0); ctx.closePath(); ctx.fillStyle=color; ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0,-12,5,Math.PI,0); ctx.closePath(); ctx.fillStyle='#bfe9ff'; ctx.fill(); ctx.lineWidth=2; ctx.stroke();
-  ctx.restore();
-}
-function tankDrawMissile(ctx,pr){
- const EDGE='#1c0f2b',ang=Math.atan2(pr.vy,pr.vx),WP=weaponById(pr.w||'standard');
- (pr.trail||[]).forEach((t,i,arr)=>{const k=(i+1)/arr.length;ctx.fillStyle=`rgba(${WP.rgb[0]},${Math.min(255,WP.rgb[1]+k*70|0)},${WP.rgb[2]},${k*.45})`;ctx.beginPath();ctx.arc(t.x,t.y,2+k*5,0,7);ctx.fill();});
- ctx.save();ctx.translate(pr.x,pr.y);ctx.rotate(ang);ctx.lineJoin='round';ctx.lineWidth=2.5;ctx.strokeStyle=EDGE;
- const fl=6+Math.random()*5, id=pr.w||'standard';
- ctx.fillStyle=WP.flame;ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(-12-fl,-5);ctx.lineTo(-8,-2);ctx.lineTo(-10-fl,0);ctx.lineTo(-8,2);ctx.lineTo(-12-fl,5);ctx.closePath();ctx.fill();
- if(id==='heavy'){
-  tankRR(ctx,-15,-6,27,12,5);ctx.fillStyle=WP.body;ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(11,-6);ctx.lineTo(22,-4);ctx.lineTo(25,0);ctx.lineTo(22,4);ctx.lineTo(11,6);ctx.closePath();ctx.fillStyle=WP.nose;ctx.fill();ctx.stroke();
-  ctx.fillStyle='#dce3f2';ctx.fillRect(-7,-7,3,14);ctx.fillRect(1,-7,3,14);
- }else if(id==='plasma'){
-  ctx.shadowBlur=14;ctx.shadowColor=WP.nose;ctx.fillStyle=WP.body;
-  ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(-7,-7);ctx.lineTo(7,-7);ctx.lineTo(16,0);ctx.lineTo(7,7);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.arc(5,0,4.5,0,Math.PI*2);ctx.fillStyle=WP.nose;ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.ellipse(-2,0,17,10,0,0,Math.PI*2);ctx.strokeStyle=WP.nose;ctx.lineWidth=1.5;ctx.stroke();
- }else if(id==='inferno'){
-  ctx.beginPath();ctx.moveTo(-16,-5);ctx.lineTo(-5,-5);ctx.lineTo(2,-8);ctx.lineTo(10,-5);ctx.lineTo(20,0);ctx.lineTo(10,5);ctx.lineTo(2,8);ctx.lineTo(-5,5);ctx.lineTo(-16,5);ctx.closePath();ctx.fillStyle=WP.body;ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(17,-5);ctx.lineTo(27,0);ctx.lineTo(17,5);ctx.closePath();ctx.fillStyle=WP.nose;ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ffe27a';ctx.fillRect(-4,-2,13,4);
- }else if(id==='goldshell'){
-  ctx.beginPath();ctx.moveTo(-18,-4);ctx.lineTo(9,-4);ctx.quadraticCurveTo(22,-3,25,0);ctx.quadraticCurveTo(22,3,9,4);ctx.lineTo(-18,4);ctx.closePath();ctx.fillStyle=WP.body;ctx.fill();ctx.stroke();
-  ctx.fillStyle=WP.nose;ctx.beginPath();ctx.arc(9,0,3,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#fff4c0';ctx.fillRect(-12,-5,3,10);ctx.fillRect(-2,-5,3,10);
- }else{
-  tankRR(ctx,-10,-4,17,8,4);ctx.fillStyle=WP.body;ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(6,-4);ctx.quadraticCurveTo(14,-3,15,0);ctx.quadraticCurveTo(14,3,6,4);ctx.closePath();ctx.fillStyle=WP.nose;ctx.fill();ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-6,-2.5,9,1.6);
- }
- ctx.restore();
-}
-function startTankGame(){
-  showScreen('tank');
-  Object.assign(tank,{running:true,playerScore:0,botScore:0,time:60,turn:'player',projectile:null,last:performance.now(),explosion:null,botThinking:false,playerX:105,movesLeft:3});
-  $('#tankMoves').textContent='3 / 3'; updateTankMoveUI(); buildTankBackground();
-  $('#tankPlayerScore').textContent='0'; $('#tankBotScore').textContent='0';
-  $('#tankTimer').textContent='01:00'; $('#tankTurn').textContent='دورك — اضبط الزاوية والقوة ثم أطلق';
-  $('#tankResult').classList.add('hidden'); $('#tankFireBtn').disabled=false;
-  cancelAnimationFrame(tank.raf); clearInterval(tank.interval);
-  tank.interval=setInterval(()=>{
-    if(!tank.running) return;
-    tank.time--;
-    const m=Math.max(0,Math.floor(tank.time/60)), sec=Math.max(0,tank.time%60);
-    $('#tankTimer').textContent=`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
-    if(tank.time<=0) endTankGame();
-  },1000);
-  tank.last=performance.now(); tank.raf=requestAnimationFrame(tankLoop);
-  sfx.step();
-}
-function tankLoop(now){
-  if(!tank.running) return;
-  tank.raf=requestAnimationFrame(tankLoop);
-  if(IS_MOBILE && now-(tank.lastDraw||0)<30) return; /* 30fps على الموبايل */
-  tank.lastDraw=now;
-  const dt=Math.min(.033,(now-tank.last)/1000); tank.last=now;
-  tank.frameScale=Math.max(.5,dt*60);
-  updateProjectile(dt); drawTankScene();
-}
-function updateProjectile(dt){
-  const p=tank.projectile;
-  if(!p) return;
-  p.vy+=700*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
-  const pos=tankPositions();
-  const target=tank.turn==='player'?pos.enemy:pos.player;
-  if(Math.hypot(p.x-target.x,p.y-target.y)<(tank.turn==='player'?weaponById(p.w).radius:32)){
-    tank.explosion={x:p.x,y:p.y,t:.45};
-    if(tank.turn==='player'){tank.playerScore+=10;$('#tankPlayerScore').textContent=tank.playerScore;}
-    else {tank.botScore+=10;$('#tankBotScore').textContent=tank.botScore;}
-    tank.projectile=null; tank.turn=tank.turn==='player'?'bot':'player';
-    setTimeout(()=>{ if(tank.turn==='bot') botTankShoot(); else setTankTurnText(); },650);
-    sfx.clue(); return;
-  }
-  if(p.y>tankGround(p.x)||p.x<-30||p.x>830||p.y>460){
-    tank.projectile=null; tank.turn=tank.turn==='player'?'bot':'player';
-    setTimeout(()=>{ if(tank.turn==='bot') botTankShoot(); else setTankTurnText(); },450);
-  }
-}
-function updateTankMoveUI(){
-  const left=tank.movesLeft;
-  $('#tankMoves').textContent=`${left} / 3`;
-  const canMove=tank.running&&tank.turn==='player'&&!tank.projectile&&left>0;
-  $('#tankMoveLeft').disabled=!canMove||tank.playerX<=35;
-  $('#tankMoveRight').disabled=!canMove||tank.playerX>=350;
-}
-function setTankTurnText(){
-  if(!tank.running) return;
-  $('#tankTurn').textContent=tank.turn==='player'?'دورك — اضبط الزاوية والقوة ثم أطلق':'دور البوت...';
-  $('#tankFireBtn').disabled=tank.turn!=='player'||!!tank.projectile;
-  updateTankMoveUI();
-}
-function firePlayerShot(){
-  if(!tank.running||tank.turn!=='player'||tank.projectile) return;
-  const angle=+$('#tankAngle').value*Math.PI/180;
-  const power=+$('#tankPower').value;
-  const pos=tankPositions();
-  const speed=power*7.0;
-  tank.projectile={x:pos.player.x+28,y:pos.player.y-14,vx:Math.cos(angle)*speed,vy:-Math.sin(angle)*speed,w:state.loadout.weapon};
-  $('#tankFireBtn').disabled=true; $('#tankTurn').textContent='الطلقة في الهواء...'; updateTankMoveUI();
-  sfx.vote();
-}
-function botTankShoot(){
-  if(!tank.running||tank.turn!=='bot') return;
-  tank.botThinking=false;
-  const angle=(48+Math.random()*13)*Math.PI/180;
-  const power=94+Math.random()*6;
-  const pos=tankPositions();
-  tank.projectile={x:pos.enemy.x-28,y:pos.enemy.y-14,vx:-Math.cos(angle)*power*7.0,vy:-Math.sin(angle)*power*7.0,w:'standard'};
-  $('#tankTurn').textContent='البوت يطلق...'; sfx.vote();
-}
-function buildTankBackground(){
-  const cv=document.createElement('canvas'); cv.width=800; cv.height=450;
-  const ctx=cv.getContext('2d'), W=800,H=450, P=4;
-  const sky=ctx.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,'#4aa9ee'); sky.addColorStop(.6,'#8fd0fb'); sky.addColorStop(1,'#cdeeff');
-  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
-  /* سحب بيكسل */
-  const cloud=(cx,cy,s)=>{ ctx.fillStyle='#ffffff'; [[0,2,10,2],[1,1,8,1],[2,0,3,1],[5,0,4,1],[-1,3,12,1]].forEach(([x,y,w,h])=>ctx.fillRect(cx+x*P*s,cy+y*P*s,w*P*s,h*P*s)); ctx.fillStyle='#dff1ff'; ctx.fillRect(cx-P*s,cy+4*P*s,12*P*s,P*s); };
-  cloud(70,60,2); cloud(330,110,1.5); cloud(560,45,2.2); cloud(715,130,1.2); cloud(210,190,1);
-  /* حدود الأرض */
-  const gy=x=>Math.round(tankGround(x)/P)*P;
-  /* شجيرات */
-  [[120,0],[385,1],[620,0],[740,1]].forEach(([bx,k])=>{ const y=gy(bx)-P; ctx.fillStyle='#2f8f2a'; ctx.fillRect(bx-14,y-12,28,12); ctx.fillRect(bx-8,y-20,16,8); ctx.fillStyle='#46b83a'; ctx.fillRect(bx-10,y-16,8,6); ctx.fillStyle='#1f6a1f'; ctx.fillRect(bx-14,y-4,28,4); });
-  /* الأرضية: عشب + تربة */
-  for(let x=0;x<W;x+=P){
-    const y=gy(x);
-    ctx.fillStyle='#8b5a2f'; ctx.fillRect(x,y+12,P,H-y-12);
-    ctx.fillStyle='#5fbd2f'; ctx.fillRect(x,y,P,12);
-    ctx.fillStyle='#8ae04a'; ctx.fillRect(x,y,P,P);
-    ctx.fillStyle='#3f8f23'; ctx.fillRect(x,y+8,P,P);
-    if(((x/P)*7)%5<1.2){ ctx.fillStyle='#8ae04a'; ctx.fillRect(x,y-P,P,P); }
-  }
-  for(let x=0;x<W;x+=P){
-    const y=gy(x)+16;
-    for(let k=0;k<6;k++){
-      const r=Math.sin(x*12.9898+k*78.233)*43758.5453; const f=r-Math.floor(r);
-      if(f<.22){ ctx.fillStyle=f<.11?'#6b4224':'#a8723f'; ctx.fillRect(x,y+k*P*5+Math.floor(f*40/P)*P,P,P); }
-    }
-  }
-  tank.bg=cv;
-}
-function drawAimGuide(ctx,pos,angle,power){
-  let x=pos.x+28,y=pos.y-14,vx=Math.cos(angle)*power*7.0,vy=-Math.sin(angle)*power*7.0;
-  const dt=.045;
-  ctx.save(); ctx.fillStyle='#ffe28a66';
-  for(let i=0;i<80;i++){
-    vy+=700*dt; x+=vx*dt; y+=vy*dt;
-    if(y>tankGround(x)||x>820||x<0) break;
-    if(i%4===0){ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill();}
-  }
-  ctx.restore();
-}
-function drawTankScene(){
-  const cv=tank.cv||(tank.cv=$('#tankCanvas')), ctx=tank.ctx||(tank.ctx=cv.getContext('2d')), W=800,H=450;
-  const angEl=tank.angEl||(tank.angEl=$('#tankAngle')), powEl=tank.powEl||(tank.powEl=$('#tankPower'));
-  if(!tank.bg) buildTankBackground();
-  ctx.drawImage(tank.bg,0,0);
-  const pos=tankPositions();
-  const pAngle=+angEl.value*Math.PI/180;
-  if(tank.turn==='player'&&!tank.projectile) drawAimGuide(ctx,pos,pAngle,+powEl.value);
-  const SK=skinById(state.loadout.skin);
-  tankDrawTank(ctx,pos.player.x,pos.player.y,SK.color,-pAngle,false,SK.dark,SK.deco);
-  tankDrawTank(ctx,pos.enemy.x,pos.enemy.y,'#3a8fd8',-Math.PI/3,true,'#235f99');
-  if(tank.projectile){ const pr=tank.projectile; (pr.trail||(pr.trail=[])).push({x:pr.x,y:pr.y}); if(pr.trail.length>10) pr.trail.shift(); tankDrawMissile(ctx,pr); }
-  if(tank.explosion){ const e=tank.explosion, k=1-e.t/.45;
-    ctx.save(); ctx.globalAlpha=Math.max(0,e.t*2.2);
-    [['#ff4d2e',46],['#ffa62e',34],['#ffe27a',20]].forEach(([c,r])=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(e.x,e.y,r*k+4,0,7); ctx.fill(); });
-    ctx.fillStyle='#fff'; for(let i=0;i<8;i++){ const a=i*Math.PI/4+k, d=50*k+6; ctx.fillRect(e.x+Math.cos(a)*d-2,e.y+Math.sin(a)*d-2,5,5); }
-    ctx.restore(); e.t-=.04*(tank.frameScale||1); if(e.t<=0)tank.explosion=null; }
-  ctx.font='bold 13px Tahoma'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  [['أنت',pos.player,SK.tag],['البوت',pos.enemy,'#3a8fd8']].forEach(([t,p,c])=>{
-    const w=ctx.measureText(t).width+18; tankRR(ctx,p.x-w/2,p.y-52,w,20,10); ctx.fillStyle=c; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle='#1c0f2b'; ctx.stroke(); ctx.fillStyle='#fff'; ctx.fillText(t,p.x,p.y-41.5);
-  });
-}
-function endTankGame(){
-  if(!tank.running) return;
-  tank.running=false; clearInterval(tank.interval); cancelAnimationFrame(tank.raf);
-  const win=tank.playerScore>tank.botScore;
-  const draw=tank.playerScore===tank.botScore;
-  const xp=win?180:draw?90:60;
-  const tokens=win?(tank.playerScore>=50?3:2):0;
-  if(tokens) state.tokens+=tokens;
-  addBattleProgress(win?70:35,xp);
-  state.mstats.plays++; state.mstats.hits+=Math.round(tank.playerScore/10); if(win) state.mstats.wins++; if(tank.playerScore>=50) state.mstats.score50++;
-  save();
-  $('#tankMoveLeft').disabled=true; $('#tankMoveRight').disabled=true; $('#tankFireBtn').disabled=true;
-  $('#tankResult').classList.remove('hidden');
-  $('#tankResult').innerHTML=`<div><h2>${win?'🏆 فوز!':draw?'🤝 تعادل':'💥 خسارة'}</h2><div class="score">${tank.playerScore} — ${tank.botScore}</div><p>${win?'تفوقت على البوت في ميدان المعركة.':draw?'انتهى الوقت بالتعادل.':'البوت حصل على نقاط أكثر هذه المرة.'}</p><p style="color:var(--gold);font-weight:800">+${xp} XP لتقدم المحقق</p>${tokens?`<p class="token-line">+${tokens} تانك توكن — اصرفها في متجر الدبابات</p>`:''}<div style="display:flex;gap:8px;margin-top:14px;justify-content:center"><button class="btn btn-gold" id="tankAgainBtn">معركة جديدة</button><button class="btn btn-ghost" id="tankMenuBtn">القائمة</button></div></div>`;
-  if(win) sfx.win(); else sfx.lose();
-  $('#tankAgainBtn').onclick=startTankGame;
-  $('#tankMenuBtn').onclick=()=>{ showScreen('menu'); };
-}
-//$('#btnTank').onclick=startTankGame;
-//$('#tankFireBtn').onclick=firePlayerShot;
-//$('#tankAngle').oninput=e=>$('#angleVal').textContent=e.target.value+'°';
-//$('#tankPower').oninput=e=>$('#powerVal').textContent=e.target.value;
-function movePlayerTank(dir){
-  if(!tank.running||tank.turn!=='player'||tank.projectile) return toast('انتظر دورك أو انتهاء الطلقة');
-  if(tank.movesLeft<=0){ updateTankMoveUI(); return toast('استخدمت كل تحركاتك الثلاثة'); }
-  const oldX=tank.playerX;
-  tank.playerX=Math.max(35,Math.min(350,tank.playerX+dir*28));
-  if(tank.playerX===oldX){ updateTankMoveUI(); return toast('لا يمكن التحرك أكثر في هذا الاتجاه'); }
-  tank.movesLeft--;
-  updateTankMoveUI();
-  if(tank.movesLeft===0) setTimeout(()=>toast('استُهلكت التحركات الثلاثة لهذه المعركة'),120);
-  tone(360,.06,'triangle',.1); tone(480,.08,'sine',.08,.04);
-}
-//$('#tankMoveLeft').onclick=()=>movePlayerTank(-1);
-//$('#tankMoveRight').onclick=()=>movePlayerTank(1);
-//$('#tankBackBtn').onclick=()=>{ tank.running=false; clearInterval(tank.interval); cancelAnimationFrame(tank.raf); showScreen('menu'); };
 
 /* ---------- EXTRA MENU ---------- */
 $('#btnHow').onclick=()=>{
@@ -1764,18 +1441,18 @@ const I18N={
  ar:{onb_name_title:'اكتب اسمك',onb_name_ph:'اسمك في اللعبة',onb_name_hint:'من 3 إلى 16 حرفًا. لا يمكن تغيير الاسم لاحقًا.',onb_continue:'متابعة',
   err_invalid:'الاسم غير صالح أو مستخدم',err_net:'تعذّر الاتصال بالسيرفر. حاول مرة أخرى.',err_noserver:'السيرفر غير مُعدّ بعد.',
   onb_welcome:'أهلاً',onb_your_id:'رقمك التعريفي (ID) — اضغط لنسخه',onb_copy:'نسخ',onb_locked:'🔒 الاسم والـ ID ثابتان ولا يمكن تغييرهما.',onb_start:'ابدأ',copied:'تم نسخ الـ ID',
-  prof_title:'الملف الشخصي',prof_name:'الاسم',prof_id:'ID',prof_level:'المستوى',prof_coins:'العملات',prof_tank:'تانك كوين',close:'إغلاق',
+  prof_title:'الملف الشخصي',prof_name:'الاسم',prof_id:'ID',prof_level:'المستوى',prof_coins:'العملات',close:'إغلاق',
   codes_title:'الأكواد',codes_sub:'اكتب كودًا لفتح مكافأة',code_gift_label:'كود هدية للجميع:',code_once:'كل كود يعمل مرة واحدة لكل حساب.',
   code_empty:'اكتب الكود أولًا',code_bad:'الكود غير صالح أو مستخدم قبل كده',code_net:'تعذّر الاتصال بالسيرفر. حاول مرة أخرى.',
-  reward_title:'🎉 استلمت جائزة!',reward_continue:'تخطي',rw_coins:'عملات',daily:'المكافأة اليومية',rw_tokens:'تانك كوين',
+  reward_title:'🎉 استلمت جائزة!',reward_continue:'تخطي',rw_coins:'عملات',daily:'المكافأة اليومية',
   ban_title:'تم حظر حسابك',ban_reason:'السبب'},
  en:{onb_name_title:'Enter your name',onb_name_ph:'Your in-game name',onb_name_hint:'3 to 16 characters. You cannot change your name later.',onb_continue:'Continue',
   err_invalid:'This name is invalid or already used',err_net:'Could not reach the server. Please try again.',err_noserver:'The server is not configured yet.',
   onb_welcome:'Welcome',onb_your_id:'Your player ID — tap to copy',onb_copy:'Copy',onb_locked:'🔒 Your name and ID are permanent and cannot be changed.',onb_start:'Start',copied:'ID copied',
-  prof_title:'Profile',prof_name:'Name',prof_id:'ID',prof_level:'Level',prof_coins:'Coins',prof_tank:'Tank Coins',close:'Close',
+  prof_title:'Profile',prof_name:'Name',prof_id:'ID',prof_level:'Level',prof_coins:'Coins',close:'Close',
   codes_title:'Codes',codes_sub:'Enter a code to unlock a reward',code_gift_label:'Gift code for everyone:',code_once:'Each code works once per account.',
   code_empty:'Enter a code first',code_bad:'This code is invalid or already used',code_net:'Could not reach the server. Please try again.',
-  reward_title:'🎉 Reward received!',reward_continue:'Skip',rw_coins:'Coins',daily:'Daily reward',rw_tokens:'Tank Coins',
+  reward_title:'🎉 Reward received!',reward_continue:'Skip',rw_coins:'Coins',daily:'Daily reward',
   ban_title:'Your account has been banned',ban_reason:'Reason'}
 };
 function t(k){ return (I18N[state.lang]&&I18N[state.lang][k])||I18N.ar[k]||k; }
@@ -1833,7 +1510,7 @@ async function submitName(){
 $('#onbContinue').onclick=submitName;
 $('#onbNameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') submitName(); });
 $('#onbStart').onclick=()=>{ document.body.classList.remove('onboarding'); renderProfileChip(); showScreen('menu'); claimDaily(true); };
-(()=>{const d=document.createElement('div');d.innerHTML='<hr><input id="onbIdInput" inputmode="numeric" maxlength="8" placeholder="رقم الحساب (8 أرقام)"><button id="onbLogin" class="btn primary">دخول بحساب موجود</button>';$('#onbName').appendChild(d);$('#onbLogin').onclick=async()=>{const id=$('#onbIdInput').value.trim();if(!/^\d{8}$/.test(id)){$('#onbErr').textContent='اكتب رقم حساب صحيح 8 أرقام';return;}try{const{profile}=await Backend.loadAccount(id);if(!profile){$('#onbErr').textContent='الحساب ده مش موجود';return;}state.account={id:String(profile.id),name:profile.name};save();await pullCloud();('onboarding');location.reload();claimDaily(true);}catch(e){$('#onbErr').textContent='الحساب ده مش موجود';}};})();
+
 /* يجيب نسخة السحابة ويعتمدها لو أحدث من المحلية */
 async function pullCloud(){
   const {profile,data}=await Backend.loadAccount(state.account.id);
@@ -1905,16 +1582,15 @@ async function checkBan(){
   return false;
 }
 
-/* ---------- المنح (عملات/توكن/ثيمات/بنرات من المطور) ---------- */
+/* ---------- المنح (عملات/ثيمات/بنرات من المطور) ---------- */
 let grantSyncing=false;
 function applyGrant(q,lines){
   const n=Math.floor(Number(q.n)||0);
   if(q.type==='coins'&&n>0&&n<=1e8){ state.coins+=n; lines.push('+'+n+' '+t('rw_coins')); return true; }
-  if(q.type==='tokens'&&n>0&&n<=1e8){ state.tokens+=n; lines.push('+'+n+' '+t('rw_tokens')); return true; }
   if(q.type==='theme'&&themes.some(x=>x.id===q.item)){ if(!state.ownedThemes.includes(q.item)) state.ownedThemes.push(q.item); lines.push('🎨 '+(themes.find(x=>x.id===q.item).name)+' (Limited)'); return true; }
   if(q.type==='banner'&&bannerById(q.item)){ if(!state.ownedBanners.includes(q.item)) state.ownedBanners.push(q.item); lines.push('🏴 '+bannerById(q.item).name+' (Limited)'); return true; }
   if(q.type==='pack'){const p=PACKS.find(x=>x.id===q.item);if(!p)return false;if(!state.ownedThemes.includes(p.theme))state.ownedThemes.push(p.theme);if(!state.ownedBanners.includes(p.banner))state.ownedBanners.push(p.banner);lines.push('🎁 '+p.name);return true;}
-  if(q.type==='maxlevel'){state.player.level=100;state.player.xp=0;state.bp=state.bp&&typeof state.bp==='object'?state.bp:{level:1,xp:0};state.bp.level=100;state.bp.xp=0;lines.push('⭐ مستوى المحقق 100 · مستوى الباتل باس 100');return true;}
+  if(q.type==='maxlevel'){state.player.level=100;state.player.xp=0;lines.push('⭐ مستوى المحقق 100');return true;}
   if(q.type==='revoke_theme'&&q.item!=='midnight'){ state.ownedThemes=state.ownedThemes.filter(x=>x!==q.item); return true; }
   if(q.type==='revoke_banner'){ state.ownedBanners=state.ownedBanners.filter(x=>x!==q.item); return true; }
   return false;
@@ -1970,12 +1646,11 @@ $('#rcSkip').onclick=hideRewardCut;
 normalizePlayerProgress(); applyTheme(); updateCoins(); updateInvestigatorBadge();
 /* ===== الحقيبة وتسجيل الخروج و✕ والأصوات ===== */
 let bagTab='all';
-const BAG_TABS=[['all','الكل'],['theme','الثيمات'],['banner','البنرات'],['skin','سكنات الدبابات'],['weapon','سكنات الصواريخ'],];
+const BAG_TABS=[['all','الكل'],['theme','الثيمات'],['banner','البنرات'],['decor','الديكورات']];
 function bagItems(){
   const out=[], add=(type,it,on,pic)=>out.push({type,id:it.id,name:it.name,on,pic});
   themes.filter(x=>state.ownedThemes.includes(x.id)).forEach(x=>add('theme',x,state.activeTheme===x.id,`<div class="shop-preview ${x.cls||''}"></div>`));
   BANNERS.filter(x=>state.ownedBanners.includes(x.id)).forEach(x=>add('banner',x,state.activeBanner===x.id,`<div class="shop-preview banner-preview">${bannerHTML(x.id,'')}</div>`));
-  [['skin',TANK_SKINS],['weapon',TANK_WEAPONS]].forEach(([k,list])=>list.filter(x=>ownsTank(k,x)).forEach(x=>add(k,x,state.loadout[k]===x.id,`<canvas class="bag-tank-art" width="168" height="96" data-${k}="${x.id}"></canvas>`)));
   decor.filter(x=>state.ownedDecor.includes(x.id)).forEach(x=>add('decor',x,state.activeDecor===x.id,`<div class="shop-preview">${x.icon}</div>`));
   return out;
 }
@@ -1983,13 +1658,10 @@ function renderBag(){
   $('#bagTabs').innerHTML=BAG_TABS.map(([k,n])=>`<button class="tab ${k===bagTab?'active':''}" data-bt="${k}">${n}</button>`).join('');
   const list=bagItems().filter(x=>bagTab==='all'||x.type===bagTab);
   $('#bagGrid').innerHTML=list.map(x=>`<button class="shop-card bag-card ${x.on?'theme-current':''}" data-eq="${x.type}:${x.id}">${x.pic}<div class="shop-body"><h4>${x.name}</h4>${x.on?'<span class="bag-on">مُجهز</span>':''}</div></button>`).join('')||'<p class="bag-empty">لسه معندكش حاجة هنا</p>';
-  $$('#bagGrid canvas[data-skin]').forEach(cv=>{const c=cv.getContext('2d'),sk=skinById(cv.dataset.skin);c.save();c.scale(1.5,1.5);c.fillStyle='rgba(255,255,255,.07)';c.fillRect(0,56,112,10);tankDrawTank(c,56,52,sk.color,-.5,false,sk.dark,sk.deco);c.restore();});
-  $$('#bagGrid canvas[data-weapon]').forEach(cv=>{const c=cv.getContext('2d');c.save();c.scale(2.2,2.2);const tr=[];for(let i=0;i<10;i++)tr.push({x:8+i*3,y:21+Math.sin(i)*.8});tankDrawMissile(c,{x:52,y:21,vx:1,vy:.05,trail:tr,w:cv.dataset.weapon});c.restore();});
- 
   $$('[data-bt]').forEach(b=>b.onclick=()=>{ bagTab=b.dataset.bt; renderBag(); });
   $$('[data-eq]').forEach(b=>b.onclick=()=>{
     const [k,id]=b.dataset.eq.split(':');
-    if(k==='theme') state.activeTheme=id; else if(k==='banner') state.activeBanner=id; else if(k==='decor') state.activeDecor=id; else state.loadout[k]=id;
+    if(k==='theme') state.activeTheme=id; else if(k==='banner') state.activeBanner=id; else if(k==='decor') state.activeDecor=id;
     save(); applyTheme(); paintBanners(); sfx.buy(); renderBag();
   });
 }
@@ -2054,7 +1726,7 @@ paintBanners=function(){old();const h=$('#homeBanner'),b=activeBannerDef(),id=b?
 const fit=()=>requestAnimationFrame(()=>$$('.banner:not(#homeBanner .banner) .bn-name').forEach(n=>{n.style.fontSize='';let s=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>n.clientWidth&&s>12)n.style.fontSize=--s+'px'}));
 new MutationObserver(fit).observe(document.body,{childList:true,subtree:true});
 /* الأنيميشن: [شكل,عدد,لون] */
-const T={midnight:'orb8#a66bff star40#fff',night:'star35#fff leaf10#7fae4a fly14#d6ff6b glow1#ffb84a moon1#eef',space:'star50#fff meteor2#fff planet3#ff9a5a',summer:'sun1#ffd86b wave14#fff bird4#432',christmas:'snow60#fff light24#f44',island:'moon1#dfefff wave22#cfeaff leaf7#3c9a55',neon:'grid1#2bf0ff light20#ff2bd6',sakura:'leaf26#ffaacb',oasis:'sun1#ffc070 wave16#bff leaf7#4d8a45',frost:'snow55#fff wave10#fff',dream:'cloud5#fff heart10#ff7fb0 star20#fff6a0',vip:'star30#ffe27a fly30#ffc840 glow1#ffd86b',sword:'flame2#ff8a2a star18#fff fly20#ffe9a0 glow1#bfe0ff',lightning:'bolt1#bfe6ff orb7#2aa0ff',redhack:'code18#ff3040 light10#0f6 glow1#ff2030',harydev:'code26#00ff88 cursor1#0f8',desert:'sand70#ffe6b0 tank2#5a4a2a',steel:'beam2#fff tank3#39465a',warzone:'smoke9#555 flame5#ff7a20 spark30#ffd060 boom2#ff9a30 tank2#2c2420',hackerSkull:'code24#00ff66 glow2#ff3040 light16#00ff66 glitch2#ff3040',bp:'tank3#8a7a4a shell4#ffd060 spark25#ff9a30 flame4#ff6a20'};
+const T={midnight:'orb8#a66bff star40#fff',night:'star35#fff leaf10#7fae4a fly14#d6ff6b glow1#ffb84a moon1#eef',space:'star50#fff meteor2#fff planet3#ff9a5a',summer:'sun1#ffd86b wave14#fff bird4#432',christmas:'snow60#fff light24#f44',island:'moon1#dfefff wave22#cfeaff leaf7#3c9a55',neon:'grid1#2bf0ff light20#ff2bd6',sakura:'leaf26#ffaacb',oasis:'sun1#ffc070 wave16#bff leaf7#4d8a45',frost:'snow55#fff wave10#fff',dream:'cloud5#fff heart10#ff7fb0 star20#fff6a0',vip:'star30#ffe27a fly30#ffc840 glow1#ffd86b',sword:'flame2#ff8a2a star18#fff fly20#ffe9a0 glow1#bfe0ff',lightning:'bolt1#bfe6ff orb7#2aa0ff',redhack:'code18#ff3040 light10#0f6 glow1#ff2030',harydev:'code26#00ff88 cursor1#0f8',desert:'sand70#ffe6b0 sun1#ffc070',steel:'beam2#fff glow2#9bb8d8',warzone:'smoke9#555 flame5#ff7a20 spark30#ffd060 boom2#ff9a30',hackerSkull:'code24#00ff66 glow2#ff3040 light16#00ff66 glitch2#ff3040'};
 const weak=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
 const R=i=>(Math.sin(i*91.7)*4375.5)%1+((Math.sin(i*91.7)*4375.5)%1<0?1:0),m=(v,n)=>((v%n)+n)%n;
 function draw(x,k,n,c,W,H,t){
@@ -2082,8 +1754,8 @@ function draw(x,k,n,c,W,H,t){
  else if(k=='cursor'){if(t%1<.5)x.fillRect(W*.52,H*.62,12,22)}
   else if(k=='glitch'){if(t%4.6<.1){x.globalAlpha=.28;x.fillStyle=c;x.fillRect(0,H*(.2+R(Math.floor(t*3)+i)*.65),W,2);x.globalAlpha=1}}
  else if(k=='sand'){const u=m(X+t*(160+a*200),W),v=H*.3+b*H*.7;x.globalAlpha=.6;line(u,v,u+14,v+2)}
- else if(k=='tank'){const d=i%2?-1:1,u=m(X+t*35*d,W+100)-50,v=H*(.82+i*.055);x.fillRect(u-22,v,44,12);x.fillRect(u-10,v-9,20,10);x.fillRect(d>0?u:u-30,v-6,30,4);x.fillStyle='#111';for(let j=-16;j<=16;j+=8)dot(u+j,v+13,4)}
- else if(k=='shell'){const u=m(X+t*320,W+200)-100,v=H*(.25+b*.6);line(u-30,v,u,v);dot(u,v,4)}
+
+
  else if(k=='beam'){const u=W*(.2+i*.6),q=u+Math.sin(t+i*3)*W*.4;x.globalAlpha=.18;x.beginPath();x.moveTo(u,H*.45);x.lineTo(q-40,0);x.lineTo(q+40,0);x.fill()}
  else if(k=='smoke'){const q=m(t*.12+a,1);x.globalAlpha=.4*(1-q);dot(X+q*40,H*(.9-q*.7),15+q*40)}
  else if(k=='spark'){const q=m(t*.5+a,1);dot(X+Math.sin(p*3)*12,H*(1-q*.6),2)}

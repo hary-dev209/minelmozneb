@@ -39,13 +39,13 @@ async function api(action,data={}){
  if(action==='verify'){await dbReq('GET','adminLogs');return{ok:true};}
  if(action==='search'){
   const p=await findPlayer(data.query);if(!p)fail(404,'player_not_found');
-  return{ok:true,player:{id:p.id,name:p.profile.name||'?',level:Number(p.data.player?.level||1),coins:Number(p.data.coins||0),tokens:Number(p.data.tokens||0),ban:p.ban}};
+  return{ok:true,player:{id:p.id,name:p.profile.name||'?',level:Number(p.data.player?.level||1),coins:Number(p.data.coins||0),ban:p.ban}};
  }
  if(action==='grant'){
   const id=String(data.targetId||'');if(!/^[1-9]\d{7}$/.test(id))fail(400,'bad_target');
   if(!await dbReq('GET','players/'+id+'/profile'))fail(404,'player_not_found');
   let entry,detail='';const kind=data.kind;
-  if(kind==='coins'||kind==='tokens'){const amount=Number(data.amount);if(!Number.isSafeInteger(amount)||amount<1||amount>100000000)fail(400,'invalid_grant');entry={type:kind,n:amount};detail=kind+' +'+amount;}
+  if(kind==='coins'){const amount=Number(data.amount);if(!Number.isSafeInteger(amount)||amount<1||amount>100000000)fail(400,'invalid_grant');entry={type:kind,n:amount};detail=kind+' +'+amount;}
   else if(kind==='theme'||kind==='banner'||kind==='pack'){entry={type:kind,item:String(data.item||'')};detail=kind+':'+entry.item;}
   else if(kind==='maxlevel'){entry={type:'maxlevel'};detail='investigator_level:100';}
   else fail(400,'invalid_grant');
@@ -115,7 +115,7 @@ function fillItems(){
  };
  sel.innerHTML=(lists[kind]||[]).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 }
-function choosePlayer(p){selected=p;$('#adminActions').classList.remove('hidden');$('#adminPlayerCard').classList.remove('hidden');$('#adminPlayerCard').innerHTML=`<b>${esc(p.name)}</b><small>ID: ${esc(p.id)}</small><div>المستوى: <b>${Number(p.level)||1}</b> · العملات: ${Number(p.coins)||0} · تانك كوين: ${Number(p.tokens)||0}</div>${p.ban?'<strong style="color:#ff8c80">هذا اللاعب عليه حظر حاليًا</strong>':''}`;}
+function choosePlayer(p){selected=p;$('#adminActions').classList.remove('hidden');$('#adminPlayerCard').classList.remove('hidden');$('#adminPlayerCard').innerHTML=`<b>${esc(p.name)}</b><small>ID: ${esc(p.id)}</small><div>المستوى: <b>${Number(p.level)||1}</b> · العملات: ${Number(p.coins)||0}</div>${p.ban?'<strong style="color:#ff8c80">هذا اللاعب عليه حظر حاليًا</strong>':''}`;}
 async function search(q){if(busy)return;busy=true;msg('جاري البحث...');try{const r=await api('search',{query:q});choosePlayer(r.player);msg('تم العثور على اللاعب. راجع الاسم والمستوى قبل تنفيذ أي عملية.');}catch(e){selected=null;$('#adminActions').classList.add('hidden');$('#adminPlayerCard').classList.add('hidden');msg(e.status===404?'اللاعب مش موجود. مفيش أي تعديل حصل.':'فشل البحث: '+e.message,true);}finally{busy=false;}}
 function requireTarget(){if(!selected){msg('ابحث عن لاعب أو اختر حسابك أولًا.',true);return false;}return true;}
 async function doGrant(kind,data,description){if(!requireTarget()||busy)return;const who=`${selected.name} (المستوى ${selected.level}، ID ${selected.id})`;if(!confirm(`تأكيد العملية؟\n${description}\nإلى: ${who}`))return;busy=true;try{const result=await api('grant',{targetId:selected.id,kind,...data});msg(result.logged===false?'تم إرسال العملية، لكن تعذر تسجيلها في سجل العمليات.':'تم إرسال العملية بنجاح. ستظهر للاعب عند فتح اللعبة أو تحديثها.');await search(selected.id);await loadLogs();if(selected.id===account()?.id)setTimeout(()=>location.reload(),700);}catch(e){msg('فشلت العملية: '+e.message,true);}finally{busy=false;}}
@@ -131,7 +131,7 @@ $('#adminSearchBtn')?.addEventListener('click',()=>search($('#adminSearchInput')
 $('#adminSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')search(e.target.value)});
 $('#adminSelfTarget')?.addEventListener('click',()=>{const a=account();if(a)search(a.id)});
 $('#adminItemKind')?.addEventListener('change',fillItems);
-$('#adminGiveCurrency')?.addEventListener('click',()=>{const amount=Number($('#adminAmount').value),kind=$('#adminCurrency').value;if(!Number.isSafeInteger(amount)||amount<1||amount>100000000)return msg('اكتب كمية صحيحة من 1 إلى 100,000,000.',true);doGrant(kind,{amount},`إضافة ${amount} ${kind==='coins'?'عملة':'تانك كوين'}`)});
+$('#adminGiveCurrency')?.addEventListener('click',()=>{const amount=Number($('#adminAmount').value),kind=$('#adminCurrency').value;if(!Number.isSafeInteger(amount)||amount<1||amount>100000000)return msg('اكتب كمية صحيحة من 1 إلى 100,000,000.',true);doGrant(kind,{amount},`إضافة ${amount} ${'عملة'}`)});
 $('#adminUnlockItem')?.addEventListener('click',()=>{const kind=$('#adminItemKind').value,item=$('#adminItemId').value;doGrant(kind,{item},`فتح ${kind}: ${item}`)});
 $('#adminMaxLevel')?.addEventListener('click',()=>doGrant('maxlevel',{},'رفع مستوى المحقق إلى 100'));
 $('#adminBanType')?.addEventListener('change',()=>{$('#adminBanDurationWrap').classList.toggle('hidden',$('#adminBanType').value==='permanent');});
