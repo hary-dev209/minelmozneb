@@ -88,7 +88,7 @@ body.onboarding .topbar{display:none}
 .banner-hacker{direction:ltr;justify-content:flex-start;background:#010a03;border:2px solid #00ff41;color:#00ff41;font-family:ui-monospace,"Courier New",monospace,sans-serif;font-size:1rem;letter-spacing:1.5px;text-shadow:0 0 6px #00ff41,0 0 14px #00ff4188;box-shadow:0 0 14px #00ff4166,inset 0 0 22px #00ff4122}
 .banner-hacker:before{z-index:0;background:repeating-linear-gradient(0deg,rgba(0,255,65,.07) 0 1px,transparent 1px 3px)}
 .banner-hacker:after{z-index:1;background:linear-gradient(180deg,transparent,rgba(0,255,65,.16),transparent);height:40%;inset:auto 0 auto 0;top:-40%;animation:bnScan 3.2s linear infinite}
-.banner-hacker .bn-name{unicode-bidi:plaintext;text-align:left}
+.banner-hacker .bn-name{unicode-bidi:plaintext;text-align:left}.banner-hacker{justify-content:center}.banner-hacker .bn-name{text-align:center}
 @keyframes bnScan{to{top:110%}}
 @keyframes bnBlink{50%{opacity:0}}
 body.reduce-motion .banner:before,body.reduce-motion .banner:after,body.reduce-motion .banner,body.reduce-motion .banner .bn-name:after{animation:none}
